@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.tmp-domain-test.mjs
 android/.gradle/
 android/build/
 android/app/build/

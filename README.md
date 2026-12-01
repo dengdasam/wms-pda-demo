@@ -2,6 +2,8 @@
 
 一个基于 [xiangqi-coach](https://github.com/dengdasam/xiangqi-coach) 框架骨架搭建的仓库作业 PDA 示例。框架结构完全复用（Capacitor 壳 + Vue3/Vite/TS + 原生插件桥 + IndexedDB），只把业务层从"象棋对练"换成"仓库作业"。
 
+<img src="docs/screenshots/receive.png" width="360" alt="收货入库界面" />
+
 ## 为什么用这个框架
 
 PDA 应用和象棋 App 的底层需求几乎一样：小屏交互、离线可用、原生扫码/硬件对接、单页多视图。差别只在业务层，所以骨架可以 1:1 复用：
@@ -67,7 +69,7 @@ src/
 ├── composables/     # useWorkData 全局数据 / useScanner 扫码 / useSession 作业会话
 ├── components/      # ScanBox 扫码框 / DocCard 单据卡片
 ├── views/           # 五个作业页面
-└── style.css        # PDA 工业风 + 七层高信息密度布局（大触控目标）
+└── style.css        # 浅色简洁风格（皮卡鱼视觉语言，大触控目标）
 ```
 
 ## 接真实 WMS/MES
