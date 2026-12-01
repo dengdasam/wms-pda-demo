@@ -5,7 +5,7 @@ import DocCard from '../components/DocCard.vue'
 import { useWorkData } from '../composables/useWorkData'
 import { useSession } from '../composables/useSession'
 import { scanLine, findLineByBarcode, countDiff } from '../domain/flows'
-import { skuName } from '../domain/seed'
+import { skuName, skuUnit } from '../domain/seed'
 import type { ScanResult } from '../domain/model'
 
 const { docsByType, updateDoc, updateStocks, addLog, stocks } = useWorkData()
@@ -90,7 +90,7 @@ async function confirm() {
       <div class="card-title">② 录入实盘数 <span class="sub">{{ skuName(activeLine.sku) }}</span></div>
       <div class="qty-row">
         <input type="number" min="0" v-model.number="qty" />
-        <span class="unit">账面 {{ mode === 'blind' ? '***' : activeLine.expectedQty }}</span>
+        <span class="unit">账面 {{ mode === 'blind' ? '***' : `${activeLine.expectedQty} ${skuUnit(activeLine.sku)}` }}</span>
       </div>
       <div class="btn-row">
         <button class="btn" @click="activeLineId = null">取消</button>

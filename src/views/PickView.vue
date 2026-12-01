@@ -5,7 +5,7 @@ import DocCard from '../components/DocCard.vue'
 import { useWorkData } from '../composables/useWorkData'
 import { useSession } from '../composables/useSession'
 import { scanLine, validatePick, findLineByBarcode } from '../domain/flows'
-import { skuName } from '../domain/seed'
+import { skuName, skuUnit } from '../domain/seed'
 import type { ScanResult } from '../domain/model'
 
 const { docsByType, updateDoc, addLog } = useWorkData()
@@ -84,7 +84,7 @@ async function confirm() {
       <ScanBox placeholder="扫描库位条码校验" hint="扫库位或物料，系统自动比对是否相符" @scan="onScan" />
       <div class="qty-row" style="margin-top:10px">
         <input type="number" min="1" v-model.number="qty" />
-        <span class="unit">应拣 {{ activeLine.expectedQty }}</span>
+        <span class="unit">应拣 {{ activeLine.expectedQty }} {{ skuUnit(activeLine.sku) }}</span>
       </div>
       <div class="btn-row">
         <button class="btn" @click="activeLineId = null; verified = false">取消</button>

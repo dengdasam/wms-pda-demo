@@ -10,8 +10,8 @@ import { seedDocs, seedStocks } from '../src/domain/seed.ts'
 // 1. 条码解析
 assert.equal(parseBarcode('SKU:1002001').kind, 'sku')
 assert.equal(parseBarcode('LOC:A-01-02-01').kind, 'location')
-assert.equal(parseBarcode('B260101').kind, 'sku')
-assert.equal(parseBarcode('B:B260101').kind, 'batch')
+assert.equal(parseBarcode('B20261101').kind, 'sku')
+assert.equal(parseBarcode('B:20261101').kind, 'batch')
 assert.equal(parseBarcode('DOC:ASN001').kind, 'doc')
 assert.equal(matchExpectation(parseBarcode('LOC:X'), 'sku') !== null, true)
 assert.equal(matchExpectation(parseBarcode('SKU:X'), 'sku'), null)
@@ -57,7 +57,7 @@ assert.ok(c2.message.includes('盘亏'), `盘点偏差文案应为"盘亏"，实
 console.log('✓ 盘点差异统计')
 
 // 7. 库存增减不为负
-const st = adjustStock(seedStocks(), '1002001', 'A-01-02-01', 'B260101', -9999)
+const st = adjustStock(seedStocks(), '1002001', 'A-01-02-01', '20261101', -9999)
 assert.equal(st.find((s) => s.sku === '1002001').qty, 0)
 console.log('✓ 库存下限保护')
 

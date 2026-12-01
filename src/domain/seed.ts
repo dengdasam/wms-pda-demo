@@ -5,11 +5,11 @@
 import type { Sku, Location, Stock, Doc, DocLine } from './model'
 
 export const SKUS: Sku[] = [
-  { code: '1002001', name: '热轧线材', spec: 'Φ5.5mm', unit: '件', barcode: 'SKU:1002001' },
-  { code: '1002002', name: '热轧螺纹钢', spec: 'HRB400E Φ12mm', unit: '件', barcode: 'SKU:1002002' },
-  { code: '1002003', name: '冷轧板卷', spec: 'SPCC 1.0×1250mm', unit: '卷', barcode: 'SKU:1002003' },
-  { code: '1002004', name: '镀锌钢管', spec: 'DN25×3.2mm', unit: '根', barcode: 'SKU:1002004' },
-  { code: '1002005', name: '型钢槽钢', spec: 'Q235B 10#', unit: '根', barcode: 'SKU:1002005' }
+  { code: '1002001', name: '淡爽啤酒', spec: '500ml×12罐/箱', unit: '箱', barcode: 'SKU:1002001' },
+  { code: '1002002', name: '精酿白啤', spec: '330ml×24瓶/箱', unit: '箱', barcode: 'SKU:1002002' },
+  { code: '1002003', name: '橙味汽水', spec: '1L×12瓶/箱', unit: '箱', barcode: 'SKU:1002003' },
+  { code: '1002004', name: '包装饮用水', spec: '550ml×24瓶/箱', unit: '箱', barcode: 'SKU:1002004' },
+  { code: '1002005', name: '干红葡萄酒', spec: '750ml×6瓶/箱', unit: '箱', barcode: 'SKU:1002005' }
 ]
 
 export const LOCATIONS: Location[] = [
@@ -21,7 +21,8 @@ export const LOCATIONS: Location[] = [
   { code: 'C-03-05-01', zone: 'C区', aisle: '03', rack: '05', level: '01', barcode: 'LOC:C-03-05-01' }
 ]
 
-export const BATCHES = ['B260101', 'B260102', 'B260103']
+/** 批次按生产日期编码：饮料/酒类按班次灌装批次管理，先进先出 */
+export const BATCHES = ['20261101', '20261115', '20261201']
 
 function line(id: string, sku: string, location: string, expected: number, batch = BATCHES[0], toLocation?: string): DocLine {
   return { id, sku, batch, location, toLocation, expectedQty: expected, actualQty: 0, scanned: false, status: 'pending' }
@@ -43,7 +44,7 @@ export function seedDocs(): Doc[] {
   return [
     {
       id: 'RCV-001', type: 'receive', refNo: 'ASN20261201001', status: 'pending',
-      warehouse: '主原料库', createdAt: now, updatedAt: now,
+      warehouse: '酒类成品库', createdAt: now, updatedAt: now,
       lines: [
         line('RCV-001-L1', '1002001', 'A-01-02-01', 50),
         line('RCV-001-L2', '1002002', 'A-01-02-02', 30, BATCHES[1]),
@@ -52,7 +53,7 @@ export function seedDocs(): Doc[] {
     },
     {
       id: 'PCK-001', type: 'pick', refNo: 'OUT20261201005', status: 'pending',
-      warehouse: '成品库', createdAt: now, updatedAt: now,
+      warehouse: '饮料成品库', createdAt: now, updatedAt: now,
       lines: [
         line('PCK-001-L1', '1002003', 'A-01-03-01', 12),
         line('PCK-001-L2', '1002004', 'B-02-01-01', 25, BATCHES[2])
@@ -60,7 +61,7 @@ export function seedDocs(): Doc[] {
     },
     {
       id: 'CNT-001', type: 'count', refNo: 'PD20261201-A', status: 'pending',
-      warehouse: '主原料库', createdAt: now, updatedAt: now,
+      warehouse: '酒类成品库', createdAt: now, updatedAt: now,
       lines: [
         line('CNT-001-L1', '1002001', 'A-01-02-01', 120),
         line('CNT-001-L2', '1002005', 'B-02-01-02', 60, BATCHES[1])
@@ -68,7 +69,7 @@ export function seedDocs(): Doc[] {
     },
     {
       id: 'MOV-001', type: 'move', refNo: 'MV20261201002', status: 'pending',
-      warehouse: '主原料库', createdAt: now, updatedAt: now,
+      warehouse: '酒类成品库', createdAt: now, updatedAt: now,
       lines: [
         line('MOV-001-L1', '1002002', 'A-01-02-02', 20, BATCHES[1], 'C-03-05-01')
       ]
@@ -78,6 +79,11 @@ export function seedDocs(): Doc[] {
 
 export function skuName(code: string): string {
   return SKUS.find((s) => s.code === code)?.name ?? code
+}
+
+/** 计量单位：饮料/酒类按箱作业，界面上"应扫 50 箱"比"应扫 50"清楚 */
+export function skuUnit(code: string): string {
+  return SKUS.find((s) => s.code === code)?.unit ?? ''
 }
 
 export function locationLabel(code: string): string {
