@@ -1,0 +1,105 @@
+/* PDA 工业风：高对比、大触控目标、无花哨渐变、单主色深蓝 */
+:root {
+  --bg: #EEF2F4;
+  --panel: #FFFFFF;
+  --panel-2: #F5F8F9;
+  --line: #D6E0E5;
+  --text: #1E2A31;
+  --dim: #5E707A;
+  --primary: #1B4D6B;
+  --primary-soft: #E4EEF3;
+  --ok: #1F7A4D;
+  --ok-soft: #E3F3EA;
+  --warn: #A85B12;
+  --warn-soft: #FBEEDC;
+  --err: #B3261E;
+  --err-soft: #FBE6E4;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+
+/* 顶部状态栏 */
+.pda-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--primary); color: #fff; flex: 0 0 auto;
+}
+.pda-topbar h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .5px; }
+.pda-topbar .meta { font-size: 11px; opacity: .85; }
+.pda-topbar .badge { font-size: 11px; border: 1px solid rgba(255,255,255,.45); border-radius: 3px; padding: 2px 7px; }
+
+/* 主区 */
+.pda-main { flex: 1 1 auto; overflow-y: auto; padding: 12px; }
+.pda-main::-webkit-scrollbar { width: 6px; }
+.pda-main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+/* 卡片 */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+.card-title { font-size: 13px; font-weight: 600; color: var(--primary); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.card-title .sub { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--dim); }
+
+/* 扫码框 */
+.scan-box { display: flex; gap: 8px; }
+.scan-input {
+  flex: 1; min-width: 0; padding: 12px; border: 1px solid var(--primary); border-radius: 6px;
+  background: #fff; color: var(--text); font-size: 16px; outline: none;
+}
+.scan-input:focus { box-shadow: 0 0 0 2px var(--primary-soft); }
+.scan-btn { padding: 0 18px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.scan-btn:active { opacity: .85; }
+.scan-hint { font-size: 11px; color: var(--dim); margin-top: 6px; line-height: 1.5; }
+
+/* 按钮 */
+.btn { padding: 11px 16px; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 6px; cursor: pointer; font-weight: 500; }
+.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn-row { display: flex; gap: 8px; margin-top: 10px; }
+.btn-row .btn { flex: 1; }
+
+/* 列表 */
+.list-row { display: flex; align-items: center; gap: 10px; padding: 11px 4px; border-bottom: 1px solid var(--line); }
+.list-row:last-child { border-bottom: none; }
+.list-row .main { flex: 1; min-width: 0; }
+.list-row .t { font-size: 14px; font-weight: 500; }
+.list-row .s { font-size: 11px; color: var(--dim); margin-top: 3px; }
+.list-row .right { text-align: right; flex: 0 0 auto; }
+
+/* 状态徽章 */
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 3px; background: var(--panel-2); color: var(--dim); }
+.tag.processing { background: var(--warn-soft); color: var(--warn); }
+.tag.done { background: var(--ok-soft); color: var(--ok); }
+.tag.short, .tag.over { background: var(--err-soft); color: var(--err); }
+.tag.pending { background: var(--panel-2); color: var(--dim); }
+
+/* 反馈条 */
+.feedback { padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+.feedback.ok { background: var(--ok-soft); color: var(--ok); }
+.feedback.err { background: var(--err-soft); color: var(--err); }
+.feedback.info { background: var(--primary-soft); color: var(--primary); }
+
+/* 数量输入 */
+.qty-row { display: flex; align-items: center; gap: 8px; }
+.qty-row input { width: 100px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; text-align: center; font-size: 16px; }
+.qty-row .unit { color: var(--dim); }
+
+/* 底部 Tab */
+.pda-tabs { display: flex; flex: 0 0 auto; background: #fff; border-top: 1px solid var(--line); }
+.pda-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 10px; font-size: 11px; color: var(--dim); cursor: pointer; }
+.pda-tab.on { color: var(--primary); font-weight: 600; }
+.pda-tab .dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.pda-tab.on .dot { background: var(--primary); }
+
+/* 统计块 */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat { background: var(--panel-2); border-radius: 6px; padding: 10px; text-align: center; }
+.stat .n { font-size: 20px; font-weight: 600; color: var(--primary); }
+.stat .l { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+/* 空状态 */
+.empty { text-align: center; color: var(--dim); padding: 40px 12px; font-size: 13px; }

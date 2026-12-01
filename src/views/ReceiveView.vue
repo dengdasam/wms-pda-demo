@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import ScanBox from '../components/ScanBox.vue'
+import DocCard from '../components/DocCard.vue'
+import { useWorkData } from '../composables/useWorkData'
+import { scanLine, findLineByBarcode } from '../domain/flows'
+import { skuName } from '../domain/seed'
+import type { Doc, ScanResult } from '../domain/model'
+
+const { docsByType, updateDoc, updateStocks, addLog, stocks } = useWorkData()
+const doc = computed(() => docsByType('receive')[0])
+const activeLineId = ref<string | null>(null)
+const qty = ref<number>(0)
+const feedback = ref<{ ok: boolean; text: string } | null>(null)
+const busy = ref(false)
+
+const activeLine = computed(() => doc.value?.lines.find((l) => l.id === activeLineId.value))
+
+function onScan(scan: ScanResult) {
+  feedback.value = null
+  if (!doc.value) return
+
+  if (scan.kind === 'doc') {
+    if (scan.code === doc.value.refNo) feedback.value = { ok: true, text: `单据 ${scan.code} 已打开` }
+    else feedback.value = { ok: false, text: `单据不匹配：${scan.code}` }
+    return
+  }
+
+  const { line, error } = findLineByBarcode(doc.value, scan.raw)
+  if (error || !line) { feedback.value = { ok: false, text: error || '未找到明细行' }; return }
+  activeLineId.value = line.id
+  qty.value = line.expectedQty
+  feedback.value = { ok: true, text: `已选中：${skuName(line.sku)}，应扫 ${line.expectedQty}` }
+}
+
+async function confirm() {
+  if (!doc.value || !activeLine.value || busy.value) return
+  busy.value = true
+  const result = scanLine(doc.value, activeLine.value.id, Number(qty.value), stocks.value)
+  if (!result.ok || !result.doc) {
+    feedback.value = { ok: false, text: result.message }
+  } else {
+    await updateDoc(result.doc)
+    if (result.stocks) await updateStocks(result.stocks)
+    await addLog(result.doc.id, '收货扫描', `${activeLine.value.sku} × ${qty.value}：${result.message}`)
+    feedback.value = { ok: true, text: result.message }
+    activeLineId.value = null
+  }
+  busy.value = false
+}
+</script>
+
+<template>
+  <div>
+    <div v-if="feedback" :class="['feedback', feedback.ok ? 'ok' : 'err']">{{ feedback.text }}</div>
+
+    <div class="card">
+      <div class="card-title">① 扫描收货单 / 物料条码</div>
+      <ScanBox placeholder="扫 ASN 单号或物料条码" @scan="onScan" />
+    </div>
+
+    <div class="card" v-if="activeLine">
+      <div class="card-title">② 确认数量 <span class="sub">{{ skuName(activeLine.sku) }} · {{ activeLine.location }}</span></div>
+      <div class="qty-row">
+        <input type="number" min="1" v-model.number="qty" />
+        <span class="unit">应扫 {{ activeLine.expectedQty }}</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn" @click="activeLineId = null">取消</button>
+        <button class="btn primary" :disabled="busy" @click="confirm">确认收货</button>
+      </div>
+    </div>
+
+    <DocCard v-if="doc" :doc="doc" @pick="(id) => { activeLineId = id; qty = doc!.lines.find(l => l.id === id)?.expectedQty || 0 }" />
+  </div>
+</template>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WMS PDA</string>
+    <string name="title_activity_main">WMS PDA</string>
+    <string name="package_name">com.wmspda.demo</string>
+    <string name="custom_url_scheme">com.wmspda.demo</string>
+</resources>

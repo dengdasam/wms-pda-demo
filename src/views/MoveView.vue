@@ -1,0 +1,95 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import ScanBox from '../components/ScanBox.vue'
+import DocCard from '../components/DocCard.vue'
+import { useWorkData } from '../composables/useWorkData'
+import { scanLine, findLineByBarcode } from '../domain/flows'
+import { skuName } from '../domain/seed'
+import type { ScanResult } from '../domain/model'
+
+const { docsByType, updateDoc, updateStocks, addLog, stocks } = useWorkData()
+const doc = computed(() => docsByType('move')[0])
+const activeLineId = ref<string | null>(null)
+const qty = ref<number>(0)
+const targetScanned = ref(false)
+const feedback = ref<{ ok: boolean; text: string } | null>(null)
+const busy = ref(false)
+
+const activeLine = computed(() => doc.value?.lines.find((l) => l.id === activeLineId.value))
+
+function onScan(scan: ScanResult) {
+  feedback.value = null
+  if (!doc.value) return
+  if (scan.kind === 'doc') {
+    feedback.value = scan.code === doc.value.refNo
+      ? { ok: true, text: `移库单 ${scan.code} 已打开` }
+      : { ok: false, text: `单据不匹配：${scan.code}` }
+    return
+  }
+  if (!activeLine.value) {
+    const { line, error } = findLineByBarcode(doc.value, scan.raw)
+    if (error || !line) { feedback.value = { ok: false, text: error || '未找到明细行' }; return }
+    activeLineId.value = line.id
+    qty.value = line.expectedQty
+    targetScanned.value = false
+    feedback.value = { ok: true, text: `已选中 ${skuName(line.sku)}，来源 ${line.location}，请扫目标库位` }
+    return
+  }
+  if (scan.kind === 'location') {
+    const expected = activeLine.value.toLocation
+    if (scan.code !== expected) {
+      feedback.value = { ok: false, text: `目标库位不符：应为 ${expected}，实际 ${scan.code}` }
+      return
+    }
+    targetScanned.value = true
+    feedback.value = { ok: true, text: `目标库位 ${scan.code} 校验通过` }
+    return
+  }
+  feedback.value = { ok: false, text: '请扫描目标库位条码' }
+}
+
+async function confirm() {
+  if (!doc.value || !activeLine.value || busy.value) return
+  if (!targetScanned.value) { feedback.value = { ok: false, text: '请先扫描目标库位' }; return }
+  busy.value = true
+  const result = scanLine(doc.value, activeLine.value.id, Number(qty.value), stocks.value)
+  if (!result.ok || !result.doc) feedback.value = { ok: false, text: result.message }
+  else {
+    await updateDoc(result.doc)
+    if (result.stocks) await updateStocks(result.stocks)
+    await addLog(result.doc.id, '移库', `${activeLine.value.location} → ${activeLine.value.toLocation} ${activeLine.value.sku} × ${qty.value}`)
+    feedback.value = { ok: true, text: `移库完成：${activeLine.value.location} → ${activeLine.value.toLocation}` }
+    activeLineId.value = null; targetScanned.value = false
+  }
+  busy.value = false
+}
+</script>
+
+<template>
+  <div>
+    <div v-if="feedback" :class="['feedback', feedback.ok ? 'ok' : 'err']">{{ feedback.text }}</div>
+
+    <div class="card">
+      <div class="card-title">① 扫描物料，选移库明细</div>
+      <ScanBox placeholder="扫物料条码" @scan="onScan" />
+    </div>
+
+    <div class="card" v-if="activeLine">
+      <div class="card-title">② 目标库位校验 <span class="sub">{{ targetScanned ? '已校验' : '待校验' }}</span></div>
+      <div class="feedback info" style="margin-bottom:8px">
+        {{ activeLine.location }} <b>→</b> {{ activeLine.toLocation }} · {{ skuName(activeLine.sku) }}
+      </div>
+      <ScanBox placeholder="扫描目标库位条码" hint="必须扫描目标库位校验通过才能确认移库" @scan="onScan" />
+      <div class="qty-row" style="margin-top:10px">
+        <input type="number" min="1" v-model.number="qty" />
+        <span class="unit">应移 {{ activeLine.expectedQty }}</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn" @click="activeLineId = null; targetScanned = false">取消</button>
+        <button class="btn ok" :disabled="busy || !targetScanned" @click="confirm">确认移库</button>
+      </div>
+    </div>
+
+    <DocCard v-if="doc" :doc="doc" @pick="(id) => { activeLineId = id; qty = doc!.lines.find(l => l.id === id)?.expectedQty || 0; targetScanned = false }" />
+  </div>
+</template>

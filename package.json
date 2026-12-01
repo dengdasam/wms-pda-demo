@@ -1,0 +1,31 @@
+{
+  "name": "wms-pda-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WMS PDA 应用示例 —— 收货/拣货/盘点/移库/库存查询（Capacitor + Vue3 + Web 模拟扫码）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:domain": "esbuild scripts/domain-test.mjs --bundle --platform=node --format=esm --outfile=.tmp-domain-test.mjs && node .tmp-domain-test.mjs && rm -f .tmp-domain-test.mjs",
+    "cap:sync": "cap sync",
+    "cap:add:android": "cap add android",
+    "cap:open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5",
+    "vue-tsc": "^2.2.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
