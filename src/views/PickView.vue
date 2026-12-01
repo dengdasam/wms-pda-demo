@@ -3,11 +3,13 @@ import { ref, computed } from 'vue'
 import ScanBox from '../components/ScanBox.vue'
 import DocCard from '../components/DocCard.vue'
 import { useWorkData } from '../composables/useWorkData'
+import { useSession } from '../composables/useSession'
 import { scanLine, validatePick, findLineByBarcode } from '../domain/flows'
 import { skuName } from '../domain/seed'
 import type { ScanResult } from '../domain/model'
 
 const { docsByType, updateDoc, addLog } = useWorkData()
+const { setContext, setFeedback, pushScan } = useSession()
 const doc = computed(() => docsByType('pick')[0])
 const activeLineId = ref<string | null>(null)
 const qty = ref<number>(0)
@@ -15,46 +17,53 @@ const feedback = ref<{ ok: boolean; text: string } | null>(null)
 const verified = ref(false)
 const busy = ref(false)
 
+function showFeedback(ok: boolean, text: string) {
+  feedback.value = { ok, text }
+  setFeedback(ok, text)
+}
+
 const activeLine = computed(() => doc.value?.lines.find((l) => l.id === activeLineId.value))
 
 function onScan(scan: ScanResult) {
   feedback.value = null
+  pushScan(scan)
   if (!doc.value) return
 
   if (scan.kind === 'doc') {
-    feedback.value = scan.code === doc.value.refNo
-      ? { ok: true, text: `出库单 ${scan.code} 已打开` }
-      : { ok: false, text: `单据不匹配：${scan.code}` }
+    showFeedback(scan.code === doc.value.refNo, scan.code === doc.value.refNo ? `出库单 ${scan.code} 已打开` : `单据不匹配：${scan.code}`)
+    if (scan.code === doc.value.refNo) setContext(doc.value.id, null)
     return
   }
 
   if (!activeLine.value) {
     const { line, error } = findLineByBarcode(doc.value, scan.raw)
-    if (error || !line) { feedback.value = { ok: false, text: error || '未找到明细行' }; return }
+    if (error || !line) { showFeedback(false, error || '未找到明细行'); return }
     activeLineId.value = line.id
     qty.value = line.expectedQty
     verified.value = false
-    feedback.value = { ok: true, text: `已选中 ${skuName(line.sku)}，请扫库位 ${line.location} 校验` }
+    showFeedback(true, `已选中 ${skuName(line.sku)}，请扫库位 ${line.location} 校验`)
+    setContext(doc.value.id, line.id)
     return
   }
 
   const err = validatePick(scan, activeLine.value)
-  if (err) { feedback.value = { ok: false, text: err }; return }
+  if (err) { showFeedback(false, err); return }
   verified.value = true
-  feedback.value = { ok: true, text: `校验通过：${scan.kind === 'location' ? '库位' : '物料'}一致，可确认拣货` }
+  showFeedback(true, `校验通过：${scan.kind === 'location' ? '库位' : '物料'}一致，可确认拣货`)
 }
 
 async function confirm() {
   if (!doc.value || !activeLine.value || busy.value) return
-  if (!verified.value) { feedback.value = { ok: false, text: '请先扫描库位或物料校验' }; return }
+  if (!verified.value) { showFeedback(false, '请先扫描库位或物料校验'); return }
   busy.value = true
   const result = scanLine(doc.value, activeLine.value.id, Number(qty.value), [])
-  if (!result.ok || !result.doc) feedback.value = { ok: false, text: result.message }
+  if (!result.ok || !result.doc) showFeedback(false, result.message)
   else {
     await updateDoc(result.doc)
     await addLog(result.doc.id, '拣货校验', `${activeLine.value.sku} @ ${activeLine.value.location} × ${qty.value}`)
-    feedback.value = { ok: true, text: result.message }
+    showFeedback(true, result.message)
     activeLineId.value = null; verified.value = false
+    setContext(doc.value.id, null)
   }
   busy.value = false
 }
@@ -85,6 +94,6 @@ async function confirm() {
       </div>
     </div>
 
-    <DocCard v-if="doc" :doc="doc" @pick="(id) => { activeLineId = id; qty = doc!.lines.find(l => l.id === id)?.expectedQty || 0; verified = false }" />
+    <DocCard v-if="doc" :doc="doc" @pick="(id) => { activeLineId = id; qty = doc!.lines.find(l => l.id === id)?.expectedQty || 0; verified = false; setContext(doc!.id, id) }" />
   </div>
 </template>

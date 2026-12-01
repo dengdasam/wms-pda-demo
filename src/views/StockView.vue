@@ -2,14 +2,21 @@
 import { ref, computed } from 'vue'
 import ScanBox from '../components/ScanBox.vue'
 import { useWorkData } from '../composables/useWorkData'
+import { useSession } from '../composables/useSession'
 import { skuName } from '../domain/seed'
 import { parseBarcode } from '../domain/barcode'
 import type { ScanResult } from '../domain/model'
 
 const { stocks } = useWorkData()
+const { setFeedback, pushScan } = useSession()
 const keyword = ref('')
 const filterKind = ref<'all' | 'sku' | 'location'>('all')
 const feedback = ref('')
+
+function setFb(text: string) {
+  feedback.value = text
+  setFeedback(true, text)
+}
 
 const rows = computed(() => {
   const kw = keyword.value.trim().toUpperCase()
@@ -22,18 +29,19 @@ const rows = computed(() => {
 })
 
 function onScan(scan: ScanResult) {
+  pushScan(scan)
   if (scan.kind === 'sku' || scan.kind === 'location') {
     keyword.value = scan.code
     filterKind.value = scan.kind
-    feedback.value = `已按${scan.kind === 'sku' ? '物料' : '库位'} ${scan.code} 过滤`
+    setFb(`已按${scan.kind === 'sku' ? '物料' : '库位'} ${scan.code} 过滤`)
   } else if (scan.kind === 'batch') {
     keyword.value = scan.code
     filterKind.value = 'all'
-    feedback.value = `已按批次 ${scan.code} 过滤`
+    setFb(`已按批次 ${scan.code} 过滤`)
   } else {
     keyword.value = scan.raw
     filterKind.value = 'all'
-    feedback.value = `按关键字 ${scan.raw} 查询`
+    setFb(`按关键字 ${scan.raw} 查询`)
   }
 }
 

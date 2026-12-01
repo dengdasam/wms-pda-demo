@@ -3,11 +3,13 @@ import { ref, computed } from 'vue'
 import ScanBox from '../components/ScanBox.vue'
 import DocCard from '../components/DocCard.vue'
 import { useWorkData } from '../composables/useWorkData'
+import { useSession } from '../composables/useSession'
 import { scanLine, findLineByBarcode } from '../domain/flows'
 import { skuName } from '../domain/seed'
 import type { ScanResult } from '../domain/model'
 
 const { docsByType, updateDoc, updateStocks, addLog, stocks } = useWorkData()
+const { setContext, setFeedback, pushScan } = useSession()
 const doc = computed(() => docsByType('move')[0])
 const activeLineId = ref<string | null>(null)
 const qty = ref<number>(0)
@@ -15,51 +17,59 @@ const targetScanned = ref(false)
 const feedback = ref<{ ok: boolean; text: string } | null>(null)
 const busy = ref(false)
 
+function showFeedback(ok: boolean, text: string) {
+  feedback.value = { ok, text }
+  setFeedback(ok, text)
+}
+
 const activeLine = computed(() => doc.value?.lines.find((l) => l.id === activeLineId.value))
 
 function onScan(scan: ScanResult) {
   feedback.value = null
+  pushScan(scan)
   if (!doc.value) return
   if (scan.kind === 'doc') {
-    feedback.value = scan.code === doc.value.refNo
-      ? { ok: true, text: `移库单 ${scan.code} 已打开` }
-      : { ok: false, text: `单据不匹配：${scan.code}` }
+    const ok = scan.code === doc.value.refNo
+    showFeedback(ok, ok ? `移库单 ${scan.code} 已打开` : `单据不匹配：${scan.code}`)
+    if (ok) setContext(doc.value.id, null)
     return
   }
   if (!activeLine.value) {
     const { line, error } = findLineByBarcode(doc.value, scan.raw)
-    if (error || !line) { feedback.value = { ok: false, text: error || '未找到明细行' }; return }
+    if (error || !line) { showFeedback(false, error || '未找到明细行'); return }
     activeLineId.value = line.id
     qty.value = line.expectedQty
     targetScanned.value = false
-    feedback.value = { ok: true, text: `已选中 ${skuName(line.sku)}，来源 ${line.location}，请扫目标库位` }
+    showFeedback(true, `已选中 ${skuName(line.sku)}，来源 ${line.location}，请扫目标库位`)
+    setContext(doc.value.id, line.id)
     return
   }
   if (scan.kind === 'location') {
     const expected = activeLine.value.toLocation
     if (scan.code !== expected) {
-      feedback.value = { ok: false, text: `目标库位不符：应为 ${expected}，实际 ${scan.code}` }
+      showFeedback(false, `目标库位不符：应为 ${expected}，实际 ${scan.code}`)
       return
     }
     targetScanned.value = true
-    feedback.value = { ok: true, text: `目标库位 ${scan.code} 校验通过` }
+    showFeedback(true, `目标库位 ${scan.code} 校验通过`)
     return
   }
-  feedback.value = { ok: false, text: '请扫描目标库位条码' }
+  showFeedback(false, '请扫描目标库位条码')
 }
 
 async function confirm() {
   if (!doc.value || !activeLine.value || busy.value) return
-  if (!targetScanned.value) { feedback.value = { ok: false, text: '请先扫描目标库位' }; return }
+  if (!targetScanned.value) { showFeedback(false, '请先扫描目标库位'); return }
   busy.value = true
   const result = scanLine(doc.value, activeLine.value.id, Number(qty.value), stocks.value)
-  if (!result.ok || !result.doc) feedback.value = { ok: false, text: result.message }
+  if (!result.ok || !result.doc) showFeedback(false, result.message)
   else {
     await updateDoc(result.doc)
     if (result.stocks) await updateStocks(result.stocks)
     await addLog(result.doc.id, '移库', `${activeLine.value.location} → ${activeLine.value.toLocation} ${activeLine.value.sku} × ${qty.value}`)
-    feedback.value = { ok: true, text: `移库完成：${activeLine.value.location} → ${activeLine.value.toLocation}` }
+    showFeedback(true, `移库完成：${activeLine.value.location} → ${activeLine.value.toLocation}`)
     activeLineId.value = null; targetScanned.value = false
+    setContext(doc.value.id, null)
   }
   busy.value = false
 }
@@ -90,6 +100,6 @@ async function confirm() {
       </div>
     </div>
 
-    <DocCard v-if="doc" :doc="doc" @pick="(id) => { activeLineId = id; qty = doc!.lines.find(l => l.id === id)?.expectedQty || 0; targetScanned = false }" />
+    <DocCard v-if="doc" :doc="doc" @pick="(id) => { activeLineId = id; qty = doc!.lines.find(l => l.id === id)?.expectedQty || 0; targetScanned = false; setContext(doc!.id, id) }" />
   </div>
 </template>
