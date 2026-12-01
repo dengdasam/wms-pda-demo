@@ -81,5 +81,18 @@ export const store = {
       req.onsuccess = () => resolve(req.result)
       req.onerror = () => reject(req.error)
     })
+  },
+
+  /** 清空三张表并重新写入种子数据（演示用，设置页调用） */
+  async reset(): Promise<void> {
+    const db = await openDB()
+    await new Promise<void>((resolve, reject) => {
+      const t = db.transaction([...STORES], 'readwrite')
+      for (const name of STORES) t.objectStore(name).clear()
+      t.oncomplete = () => resolve()
+      t.onerror = () => reject(t.error)
+    })
+    for (const d of seedDocs()) await this.saveDoc(d)
+    for (const s of seedStocks()) await this.saveStock(s)
   }
 }

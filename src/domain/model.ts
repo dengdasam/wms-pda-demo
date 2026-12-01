@@ -7,6 +7,9 @@
 export type DocType = 'receive' | 'pick' | 'count' | 'move'
 export type DocStatus = 'pending' | 'processing' | 'done' | 'cancelled'
 
+/** 温层：饮料/酒类分常温与冷藏，错温层存放会破坏品质 */
+export type TempZone = 'ambient' | 'chilled'
+
 /** 物料 / SKU */
 export interface Sku {
   code: string       // 物料编码（条码主体）
@@ -14,6 +17,8 @@ export interface Sku {
   spec: string
   unit: string
   barcode: string    // 完整条码
+  shelfLifeDays: number  // 保质期天数，配合生产日期批次算临期
+  tempZone: TempZone     // 要求存放温层
 }
 
 /** 库位 */
@@ -24,6 +29,7 @@ export interface Location {
   rack: string       // 货架
   level: string      // 层
   barcode: string
+  tempZone: TempZone // 该库位所属温层
 }
 
 /** 库存（某物料在某库位的数量） */

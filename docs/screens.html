@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WMS PDA 界面示例 · 九屏实拍</title>
+<title>WMS PDA 界面示例 · 十屏实拍</title>
 <style>
 :root{
   --bg:#F7F9FA; --paper:#FFFFFF; --ink:#22272B; --ink2:#66727B; --ink3:#94A0A8;
@@ -116,127 +116,144 @@ code{font-family:var(--mono);font-size:11.5px;background:var(--code);padding:1px
 <div class="layout">
 
 <aside class="sidebar">
-<div class="brand"><div class="sq"></div><div><div class="t">WMS PDA 界面</div><div class="s">九屏实拍 · 2026-12-01</div></div></div>
+<div class="brand"><div class="sq"></div><div><div class="t">WMS PDA 界面</div><div class="s">十屏实拍 · 2026-12-01</div></div></div>
 <div class="nav-label">目录</div>
 <nav class="nav">
-<a href="#sec1" class="on"><span>01</span>收货入库</a>
-<a href="#sec2"><span>02</span>拣货出库</a>
-<a href="#sec3"><span>03</span>盘点</a>
-<a href="#sec4"><span>04</span>移库</a>
-<a href="#sec5"><span>05</span>库存查询</a>
-<a href="#sec6"><span>06</span>状态对照</a>
+<a href="#sec1" class="on"><span>01</span>工作台与单据</a>
+<a href="#sec2"><span>02</span>收货入库</a>
+<a href="#sec3"><span>03</span>拣货出库</a>
+<a href="#sec4"><span>04</span>盘点</a>
+<a href="#sec5"><span>05</span>移库</a>
+<a href="#sec6"><span>06</span>库存与保质期</a>
+<a href="#sec7"><span>07</span>日志与我的</a>
+<a href="#sec8"><span>08</span>状态对照</a>
 </nav>
 <div class="side-rule"></div>
 <div class="side-block">
 <div class="k">概况</div>
-<div class="row"><span>截图</span><b>9 张</b></div>
-<div class="row"><span>作业场景</span><b>5 个</b></div>
-<div class="row"><span>视口</span><b>480×900</b></div>
+<div class="row"><span>截图</span><b>10 张</b></div>
+<div class="row"><span>功能入口</span><b>7 个</b></div>
+<div class="row"><span>底部 Tab</span><b>2 个</b></div>
 <div class="row"><span>控制台错误</span><b>0</b></div>
-<div class="row"><span>构建</span><b>36 模块</b></div>
+<div class="row"><span>领域自检</span><b>11/11</b></div>
 </div>
-<div class="side-status">全部截图为运行中的真实界面，非设计稿；每个场景独立浏览器上下文，数据从种子态开始。</div>
-<div class="side-foot">项目：wms-pda-demo<br>截图目录：docs/screenshots/<br>采集：Playwright + Chromium</div>
+<div class="side-status">截图取自运行中的真实界面，非设计稿；每个场景独立浏览器上下文，数据从种子态开始。</div>
+<div class="side-foot">项目：wms-pda-demo<br>截图：docs/screenshots/<br>采集：Playwright + Chromium</div>
 </aside>
 
 <main class="content">
 
 <header class="masthead">
 <div class="eyebrow">界面示例 · WMS PDA · 演示数据</div>
-<h1>仓库作业 PDA · 九屏实拍</h1>
-<p class="meta">2026-12-01 &nbsp;·&nbsp; 收货 / 拣货 / 盘点 / 移库 / 库存 &nbsp;·&nbsp; 含正确态与拦截态</p>
+<h1>饮料/酒类仓库作业 PDA · 十屏实拍</h1>
+<p class="meta">2026-12-01 &nbsp;·&nbsp; 工作台 / 收货 / 拣货 / 盘点 / 移库 / 库存 / 单据 / 日志 / 我的</p>
 </header>
 
-<div class="notice"><b>这些是可交互界面的真实截图，不是设计稿。</b><br>九个状态由脚本在运行中的开发服务器上逐屏操作后抓取，覆盖各作业的关键节点：初始单据、选行待确认、校验通过、扫错拦截、盲盘/明盘、差异统计、过滤结果。</div>
+<div class="notice"><b>导航改成了一个主页面加功能入口，底部只留两个 Tab。</b><br>工作台承担概览与入口，作业页从入口进入、顶部带返回；单据中心可切换任意单据并直接跳到对应作业。截图覆盖了正常流程、FEFO 校验、温层拦截与临期预警。</div>
 
 <div class="stats">
-<div class="stat"><div class="n">9</div><div class="l">界面截图</div></div>
-<div class="stat"><div class="n">5</div><div class="l">作业场景</div></div>
-<div class="stat"><div class="n">5</div><div class="l">界面层级</div></div>
+<div class="stat"><div class="n">10</div><div class="l">界面截图</div></div>
+<div class="stat"><div class="n">7</div><div class="l">功能入口</div></div>
+<div class="stat"><div class="n">3</div><div class="l">校验维度</div></div>
 <div class="stat"><div class="n">0</div><div class="l">控制台错误</div></div>
-<div class="stat"><div class="n">7/7</div><div class="l">领域自检</div></div>
+<div class="stat"><div class="n">11/11</div><div class="l">领域自检</div></div>
 </div>
 
-<div class="sec" id="sec1"><span class="num">01</span><h2>收货入库</h2><span class="tag">3 屏</span></div>
-<p class="lead-note">扫物料后自动带出应扫数量，确认后回写库存，顶部进度条与状态徽章同步更新。</p>
-<div class="shots">
-<figure class="shot">
-<img src="screenshots/01-receive.png" alt="收货入库初始界面" loading="lazy">
-<figcaption><span class="cap-t">初始单据</span><span class="cap-n">01-receive.png</span><br>作业信息卡显示酒类成品库、ASN 单号、进度 0/3 行；下方为三行待收明细（淡爽啤酒 / 精酿白啤 / 包装饮用水），均为"未扫"。</figcaption>
-</figure>
-<figure class="shot">
-<img src="screenshots/02-receive-qty.png" alt="收货扫描后确认数量" loading="lazy">
-<figcaption><span class="cap-t">扫描后确认数量</span><span class="cap-n">02-receive-qty.png</span><br>扫物料条码后弹出"② 确认数量"卡片，默认填充应扫 30，可改数后确认收货。</figcaption>
-</figure>
-<figure class="shot">
-<img src="screenshots/03-receive-done.png" alt="收货确认后进度更新" loading="lazy">
-<figcaption><span class="cap-t">确认后进度更新</span><span class="cap-n">03-receive-done.png</span><br>确认后进度 1/3 行，状态转"处理中"，明细行显示 30/30 与"准确"标签，指导条反馈扫描成功。</figcaption>
-</figure>
-</div>
-
-<div class="sec" id="sec2"><span class="num">02</span><h2>拣货出库</h2><span class="tag">2 屏</span></div>
-<p class="lead-note">必须先扫库位校验一致才允许确认拣货；扫错库位直接拦截，按钮保持禁用。</p>
+<div class="sec" id="sec1"><span class="num">01</span><h2>工作台与单据</h2><span class="tag">2 屏</span></div>
+<p class="lead-note">首页把"今天要干什么"摆在最前：待处理单量、保质期预警、七个功能入口、最近作业。单据中心列出全部单据，点一张就进对应作业页。</p>
 <div class="shots two">
 <figure class="shot">
-<img src="screenshots/04-pick-verified.png" alt="拣货库位校验通过" loading="lazy">
-<figcaption><span class="cap-t">库位校验通过</span><span class="cap-n">04-pick-verified.png</span><br>扫对库位后卡片右上角转"已校验"，"确认拣货"按钮由灰变青绿可点。</figcaption>
+<img src="screenshots/01-home.png" alt="工作台首页" loading="lazy">
+<figcaption><span class="cap-t">工作台 · 概览与入口</span><span class="cap-n">01-home.png</span><br>四格概览（待处理 4 / 进行中 / 已完成 / 库存行 7）+ 橙色预警条"1 个批次临期、1 个批次已过期"（点击直达库存）；下方七个入口，底部只剩「首页 / 我的」两个 Tab。</figcaption>
 </figure>
 <figure class="shot">
-<img src="screenshots/05-pick-error.png" alt="拣货扫错库位拦截" loading="lazy">
-<figcaption><span class="cap-t">扫错库位拦截</span><span class="cap-n">05-pick-error.png</span><br>扫到 B-02-01-01 而应为 A-01-03-01，指导条转红色警示并给出两个值；确认按钮仍禁用。</figcaption>
+<img src="screenshots/02-docs.png" alt="单据中心" loading="lazy">
+<figcaption><span class="cap-t">单据中心 · 切换作业</span><span class="cap-n">02-docs.png</span><br>状态筛选 chip 带数量（全部 4 / 待处理 4 / 进行中 0），每张单据显示类型徽章、外部单号、仓库、行进度与进度条；点击直接进入该单据的作业页。</figcaption>
 </figure>
 </div>
 
-<div class="sec" id="sec3"><span class="num">03</span><h2>盘点</h2><span class="tag">2 屏</span></div>
-<p class="lead-note">盲盘不显示账面避免先入为主，明盘显示账面供复核；底部四格统计准确 / 盘盈 / 盘亏 / 未盘。</p>
+<div class="sec" id="sec2"><span class="num">02</span><h2>收货入库</h2><span class="tag">1 屏</span></div>
+<p class="lead-note">扫物料带出应扫数量并显示单位，确认后回写库存；顶部作业卡同步显示单号、进度与用时。</p>
+<div class="shots one">
+<figure class="shot">
+<img src="screenshots/03-receive.png" alt="收货待确认" loading="lazy">
+<figcaption><span class="cap-t">扫描后待确认</span><span class="cap-n">03-receive.png</span><br>扫精酿白啤后弹出"② 确认数量"，默认填 30、右侧标注"应扫 30 箱"；顶部信息卡显示饮料成品库与 ASN 单号，底部指导条提示已选中物料。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec3"><span class="num">03</span><h2>拣货出库</h2><span class="tag">1 屏</span></div>
+<p class="lead-note">除库位校验外增加 FEFO（先到期先出）提示：若本单批次不是最早可发批次，会直接建议改拣哪个批次；过期批次不参与推荐。</p>
+<div class="shots one">
+<figure class="shot">
+<img src="screenshots/04-pick.png" alt="拣货 FEFO 建议" loading="lazy">
+<figcaption><span class="cap-t">FEFO 批次校验</span><span class="cap-n">04-pick.png</span><br>绿色提示"FEFO 校验通过：本单批次就是最早可发批次（剩 240 天）"。应拣信息里同时给出库位、物料与批次，扫库位一致后才允许确认。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec4"><span class="num">04</span><h2>盘点</h2><span class="tag">1 屏</span></div>
+<p class="lead-note">盲盘隐藏账面避免先入为主，明盘显示账面供复核；底部四格统计准确 / 盘盈 / 盘亏 / 未盘。</p>
+<div class="shots one">
+<figure class="shot">
+<img src="screenshots/05-count.png" alt="盘点明盘" loading="lazy">
+<figcaption><span class="cap-t">明盘录入</span><span class="cap-n">05-count.png</span><br>切到明盘后录入区显示"账面 60 箱"，模式按钮高亮；扫物料即定位到明细行，录入实盘数后确认。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec5"><span class="num">05</span><h2>移库</h2><span class="tag">1 屏</span></div>
+<p class="lead-note">除目标库位校验外增加温层管控：冷藏品移到常温库位会被直接拦截，不允许确认。</p>
+<div class="shots one">
+<figure class="shot">
+<img src="screenshots/06-move.png" alt="移库温层拦截" loading="lazy">
+<figcaption><span class="cap-t">温层不符拦截</span><span class="cap-n">06-move.png</span><br>精酿白啤从 C-03-05-01（冷藏）移往 B-02-01-02（常温），卡内提示"温层 冷藏 → 常温 · 该品需冷藏"转红，底部指导条给出"温层不符"，确认按钮保持禁用。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec6"><span class="num">06</span><h2>库存与保质期</h2><span class="tag">2 屏</span></div>
+<p class="lead-note">每条库存显示温层徽章与保质期状态；临期 / 过期可一键筛选，默认按严重程度排序。</p>
 <div class="shots two">
 <figure class="shot">
-<img src="screenshots/06-count-blind.png" alt="盘点盲盘与差异统计" loading="lazy">
-<figcaption><span class="cap-t">盲盘 + 差异统计</span><span class="cap-n">06-count-blind.png</span><br>录 110 而账面 120，明细标"短少"，统计变为盘亏 1、未盘 1；指导条写"盘亏 10"。</figcaption>
+<img src="screenshots/07-stock.png" alt="库存查询" loading="lazy">
+<figcaption><span class="cap-t">库存列表 · 温层与保质期</span><span class="cap-n">07-stock.png</span><br>七条库存按过期 → 临期 → 正常排序；每条标注常温/冷藏、批次生产日期、剩余天数与可用量（在库 − 锁定），单位显示为箱。</figcaption>
 </figure>
 <figure class="shot">
-<img src="screenshots/07-count-open.png" alt="盘点明盘显示账面" loading="lazy">
-<figcaption><span class="cap-t">明盘（显示账面）</span><span class="cap-n">07-count-open.png</span><br>切到明盘后录入区显示"账面 60"，模式按钮高亮切换，两种模式共用一套录入流程。</figcaption>
+<img src="screenshots/08-stock-near.png" alt="临期筛选" loading="lazy">
+<figcaption><span class="cap-t">临期筛选</span><span class="cap-n">08-stock-near.png</span><br>点"临期 1"后只剩淡爽啤酒批次 20260620：橙色的"临期 16 天"标签，可用 40 箱；阈值 30 天写在卡片标题旁。</figcaption>
 </figure>
 </div>
 
-<div class="sec" id="sec4"><span class="num">04</span><h2>移库</h2><span class="tag">1 屏</span></div>
-<p class="lead-note">来源库位 → 目标库位必须扫目标库位校验通过，确认后来源扣减、目标增加。</p>
-<div class="shots one">
+<div class="sec" id="sec7"><span class="num">07</span><h2>日志与我的</h2><span class="tag">2 屏</span></div>
+<p class="lead-note">每次扫码确认都留痕，可按作业类型筛选；我的页面汇总数据量、扫码方式与演示数据重置。</p>
+<div class="shots two">
 <figure class="shot">
-<img src="screenshots/08-move-verified.png" alt="移库目标库位校验通过" loading="lazy">
-<figcaption><span class="cap-t">目标库位校验通过</span><span class="cap-n">08-move-verified.png</span><br>A-01-02-02 → C-03-05-01 转移 20 件；校验通过后"确认移库"可点，明细行同时显示来源与去向。</figcaption>
+<img src="screenshots/09-logs.png" alt="作业日志时间线" loading="lazy">
+<figcaption><span class="cap-t">作业日志时间线</span><span class="cap-n">09-logs.png</span><br>完成一次收货后生成的记录：时间、动作、明细（物料 × 数量与判定结果）、所属单据，按类型 chip 可筛选。</figcaption>
+</figure>
+<figure class="shot">
+<img src="screenshots/10-me.png" alt="我的页面" loading="lazy">
+<figcaption><span class="cap-t">我的 · 数据与设置</span><span class="cap-n">10-me.png</span><br>作业员卡、单据/库存/日志数量、扫码方式与临期阈值；演示数据区可两步确认重置（清空进度、库存变动与日志后重新载入种子）。</figcaption>
 </figure>
 </div>
 
-<div class="sec" id="sec5"><span class="num">05</span><h2>库存查询</h2><span class="tag">1 屏</span></div>
-<p class="lead-note">按物料 / 库位 / 批次扫码或手输过滤，列表显示可用量（在库 − 锁定）与锁定明细。</p>
-<div class="shots one">
-<figure class="shot">
-<img src="screenshots/09-stock-filter.png" alt="库存按物料过滤" loading="lazy">
-<figcaption><span class="cap-t">按物料过滤</span><span class="cap-n">09-stock-filter.png</span><br>扫物料 1002004 后自动切到"按物料"筛选，结果 1 条：可用 200，在库 200 / 锁定 0；无单据时进度条改显示库存健康度 5/5。</figcaption>
-</figure>
-</div>
-
-<div class="sec" id="sec6"><span class="num">06</span><h2>状态对照</h2><span class="tag">9 条</span></div>
+<div class="sec" id="sec8"><span class="num">08</span><h2>状态对照</h2><span class="tag">10 条</span></div>
 <div class="table-wrap">
 <table>
-<tr><th style="width:26%">截图</th><th style="width:22%">场景</th><th>界面上的关键变化</th></tr>
-<tr><td><b>01-receive</b></td><td>收货 · 初始</td><td>进度 0/3，三行"未扫"，指导条为中性提示</td></tr>
-<tr><td><b>02-receive-qty</b></td><td>收货 · 待确认</td><td>出现数量卡片，默认应扫 30，库存未变</td></tr>
-<tr><td><b>03-receive-done</b></td><td>收货 · 已确认</td><td>进度 1/3，状态"处理中"，库存 +30 落盘</td></tr>
-<tr><td><b>04-pick-verified</b></td><td>拣货 · 校验通过</td><td>"已校验"标记，确认按钮解锁</td></tr>
-<tr><td><b>05-pick-error</b></td><td>拣货 · 拦截</td><td>红色指导条给出应扫/实扫值，按钮保持禁用</td></tr>
-<tr><td><b>06-count-blind</b></td><td>盘点 · 盲盘</td><td>账面隐藏，盘亏 1 + 未盘 1，文案"盘亏 10"</td></tr>
-<tr><td><b>07-count-open</b></td><td>盘点 · 明盘</td><td>录入区显示账面 60，模式按钮切换高亮</td></tr>
-<tr><td><b>08-move-verified</b></td><td>移库 · 校验通过</td><td>来源→目标同屏可见，确认按钮解锁</td></tr>
-<tr><td><b>09-stock-filter</b></td><td>库存 · 过滤</td><td>筛选态切"按物料"，结果 1 条，可用量 200</td></tr>
+<tr><th style="width:24%">截图</th><th style="width:22%">场景</th><th>界面上的关键变化</th></tr>
+<tr><td><b>01-home</b></td><td>工作台</td><td>待处理 4 单；预警条 1 临期 + 1 过期；七个入口</td></tr>
+<tr><td><b>02-docs</b></td><td>单据中心</td><td>筛选带数量，四张单据可点进作业页</td></tr>
+<tr><td><b>03-receive</b></td><td>收货 · 待确认</td><td>数量卡默认 30，标注"应扫 30 箱"</td></tr>
+<tr><td><b>04-pick</b></td><td>拣货 · FEFO</td><td>绿色通过提示，附带剩余 240 天</td></tr>
+<tr><td><b>05-count</b></td><td>盘点 · 明盘</td><td>账面 60 箱可见，模式按钮高亮</td></tr>
+<tr><td><b>06-move</b></td><td>移库 · 温层</td><td>冷藏→常温被拦截，确认按钮禁用</td></tr>
+<tr><td><b>07-stock</b></td><td>库存 · 全量</td><td>7 条按过期/临期/正常排序，带温层徽章</td></tr>
+<tr><td><b>08-stock-near</b></td><td>库存 · 临期</td><td>筛出 1 条，临期 16 天</td></tr>
+<tr><td><b>09-logs</b></td><td>日志</td><td>收货确认后生成时间线记录</td></tr>
+<tr><td><b>10-me</b></td><td>我的</td><td>数据概览、扫码方式、两步重置</td></tr>
 </table>
 </div>
 
-<div class="callout" style="margin-top:14px"><b>读图提示</b>：顶部三行为系统状态栏、作业信息卡（仓库 / 单号 / 状态 / 细进度条 / 计时）；中间为当前作业的主卡片；底部一行是常驻指导条，最后是五个 Tab。这套五层结构是全应用统一骨架，切页只换中间内容。</div>
+<div class="callout" style="margin-top:14px"><b>界面骨架</b>：顶部系统状态栏 → 功能页返回栏 → 作业信息卡（仓库 / 单号 / 状态 / 细进度条 / 计时）→ 主内容 → 底部指导条 → 底部 Tab。首页与我的两页不带作业信息卡与指导条，只保留状态栏与 Tab。</div>
 
-<div class="foot">数据为 <code>src/domain/seed.ts</code> 的演示主数据，非真实库存。截图二分倍率（960×1800 像素，对应 480×900 视口）。本页为本地单文件 HTML，零依赖，可直接双击打开。</div>
+<div class="foot">数据为 <code>src/domain/seed.ts</code> 的演示主数据，非真实库存；保质期由"生产日期批次 + 保质期天数"实时计算，基准日为截图当天。本页为本地单文件 HTML，零依赖，可直接双击打开。</div>
 
 </main>
 </div>

@@ -8,9 +8,13 @@ import { scanLine, findLineByBarcode, countDiff } from '../domain/flows'
 import { skuName, skuUnit } from '../domain/seed'
 import type { ScanResult } from '../domain/model'
 
-const { docsByType, updateDoc, updateStocks, addLog, stocks } = useWorkData()
-const { setContext, setFeedback, pushScan } = useSession()
-const doc = computed(() => docsByType('count')[0])
+const { docs, docsByType, updateDoc, updateStocks, addLog, stocks } = useWorkData()
+const { activeDocId, setContext, setFeedback, pushScan } = useSession()
+const doc = computed(() => {
+  const hit = docs.value.find((d) => d.id === activeDocId.value)
+  if (hit && hit.type === 'count') return hit
+  return docsByType('count')[0]
+})
 const mode = ref<'blind' | 'open'>('blind')
 const activeLineId = ref<string | null>(null)
 const qty = ref<number>(0)

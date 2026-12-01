@@ -13,6 +13,7 @@ async function init() {
   await store.seedIfEmpty()
   docs.value = await store.getDocs()
   stocks.value = await store.getStocks()
+  logs.value = (await store.getLogs()).sort((a, b) => a.at - b.at)
   ready.value = true
 }
 
@@ -34,9 +35,19 @@ async function addLog(docId: string, action: string, detail: string) {
   logs.value.push(log)
 }
 
+/** 重置演示数据：清库表 → 重新种子，用于反复演示同一套流程 */
+async function resetData() {
+  ready.value = false
+  await store.reset()
+  docs.value = await store.getDocs()
+  stocks.value = await store.getStocks()
+  logs.value = []
+  ready.value = true
+}
+
 function docById(id: string) { return docs.value.find((d) => d.id === id) }
 function docsByType(type: Doc['type']) { return docs.value.filter((d) => d.type === type) }
 
 export function useWorkData() {
-  return { docs, stocks, logs, ready, init, updateDoc, updateStocks, addLog, docById, docsByType }
+  return { docs, stocks, logs, ready, init, updateDoc, updateStocks, addLog, resetData, docById, docsByType }
 }

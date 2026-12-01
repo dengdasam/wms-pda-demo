@@ -6,11 +6,17 @@ import { useWorkData } from '../composables/useWorkData'
 import { useSession } from '../composables/useSession'
 import { scanLine, findLineByBarcode } from '../domain/flows'
 import { skuName, skuUnit } from '../domain/seed'
+import { validateTempZone, locationTemp, skuTemp, tempLabel } from '../domain/zone'
+import AppIcon from '../components/AppIcon.vue'
 import type { ScanResult } from '../domain/model'
 
-const { docsByType, updateDoc, updateStocks, addLog, stocks } = useWorkData()
-const { setContext, setFeedback, pushScan } = useSession()
-const doc = computed(() => docsByType('move')[0])
+const { docs, docsByType, updateDoc, updateStocks, addLog, stocks } = useWorkData()
+const { activeDocId, setContext, setFeedback, pushScan } = useSession()
+const doc = computed(() => {
+  const hit = docs.value.find((d) => d.id === activeDocId.value)
+  if (hit && hit.type === 'move') return hit
+  return docsByType('move')[0]
+})
 const activeLineId = ref<string | null>(null)
 const qty = ref<number>(0)
 const targetScanned = ref(false)
@@ -23,6 +29,21 @@ function showFeedback(ok: boolean, text: string) {
 }
 
 const activeLine = computed(() => doc.value?.lines.find((l) => l.id === activeLineId.value))
+
+/** 温层信息：来源 → 目标，以及该物料要求的温层 */
+const tempInfo = computed(() => {
+  const l = activeLine.value
+  if (!l) return null
+  const from = locationTemp(l.location)
+  const to = l.toLocation ? locationTemp(l.toLocation) : null
+  const need = skuTemp(l.sku)
+  return {
+    from: from ? tempLabel(from) : '未知',
+    to: to ? tempLabel(to) : '未知',
+    need: need ? tempLabel(need) : '未知',
+    mismatch: !!(need && to && need !== to)
+  }
+})
 
 function onScan(scan: ScanResult) {
   feedback.value = null
@@ -50,6 +71,8 @@ function onScan(scan: ScanResult) {
       showFeedback(false, `目标库位不符：应为 ${expected}，实际 ${scan.code}`)
       return
     }
+    const tempErr = validateTempZone(activeLine.value.sku, scan.code)
+    if (tempErr) { showFeedback(false, tempErr); return }
     targetScanned.value = true
     showFeedback(true, `目标库位 ${scan.code} 校验通过`)
     return
@@ -60,6 +83,8 @@ function onScan(scan: ScanResult) {
 async function confirm() {
   if (!doc.value || !activeLine.value || busy.value) return
   if (!targetScanned.value) { showFeedback(false, '请先扫描目标库位'); return }
+  const tempErr = validateTempZone(activeLine.value.sku, activeLine.value.toLocation ?? '')
+  if (tempErr) { showFeedback(false, tempErr); return }
   busy.value = true
   const result = scanLine(doc.value, activeLine.value.id, Number(qty.value), stocks.value)
   if (!result.ok || !result.doc) showFeedback(false, result.message)
@@ -84,8 +109,12 @@ async function confirm() {
 
     <div class="card" v-if="activeLine">
       <div class="card-title">② 目标库位校验 <span class="sub">{{ targetScanned ? '已校验' : '待校验' }}</span></div>
-      <div class="feedback info" style="margin-bottom:8px">
+      <div :class="['feedback', tempInfo?.mismatch ? 'err' : 'info']" style="margin-bottom:8px">
         {{ activeLine.location }} <b>→</b> {{ activeLine.toLocation }} · {{ skuName(activeLine.sku) }}
+        <div v-if="tempInfo" class="temp-line">
+          <AppIcon name="snow" />
+          <span>温层 {{ tempInfo.from }} → {{ tempInfo.to }} · 该品需{{ tempInfo.need }}</span>
+        </div>
       </div>
       <ScanBox placeholder="扫描目标库位条码" hint="必须扫描目标库位校验通过才能确认移库" @scan="onScan" />
       <div class="qty-row" style="margin-top:10px">

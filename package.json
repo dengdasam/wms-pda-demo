@@ -1,6 +1,6 @@
 {
   "name": "wms-pda-demo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "WMS PDA 应用示例 —— 收货/拣货/盘点/移库/库存查询（Capacitor + Vue3 + Web 模拟扫码）",
   "type": "module",

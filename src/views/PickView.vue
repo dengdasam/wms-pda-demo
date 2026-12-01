@@ -6,11 +6,17 @@ import { useWorkData } from '../composables/useWorkData'
 import { useSession } from '../composables/useSession'
 import { scanLine, validatePick, findLineByBarcode } from '../domain/flows'
 import { skuName, skuUnit } from '../domain/seed'
+import { fefoSuggest, shelfInfo, shelfText } from '../domain/shelf'
+import AppIcon from '../components/AppIcon.vue'
 import type { ScanResult } from '../domain/model'
 
-const { docsByType, updateDoc, addLog } = useWorkData()
-const { setContext, setFeedback, pushScan } = useSession()
-const doc = computed(() => docsByType('pick')[0])
+const { docs, docsByType, updateDoc, addLog, stocks } = useWorkData()
+const { activeDocId, setContext, setFeedback, pushScan } = useSession()
+const doc = computed(() => {
+  const hit = docs.value.find((d) => d.id === activeDocId.value)
+  if (hit && hit.type === 'pick') return hit
+  return docsByType('pick')[0]
+})
 const activeLineId = ref<string | null>(null)
 const qty = ref<number>(0)
 const feedback = ref<{ ok: boolean; text: string } | null>(null)
@@ -23,6 +29,25 @@ function showFeedback(ok: boolean, text: string) {
 }
 
 const activeLine = computed(() => doc.value?.lines.find((l) => l.id === activeLineId.value))
+
+/** FEFO 建议：同物料最早到期批次，判断当前单据批次是否就是它 */
+const fefoHint = computed(() => {
+  const l = activeLine.value
+  if (!l) return null
+  const best = fefoSuggest(l.sku, stocks.value)
+  if (!best) {
+    return {
+      ok: false,
+      text: `无可发批次：${skuName(l.sku)} 现有库存均已过期，本单批次 ${l.batch}（${shelfText(shelfInfo(l.sku, l.batch))}），应走报废流程`
+    }
+  }
+  const bestShelf = shelfText(shelfInfo(best.sku, best.batch))
+  if (best.batch === l.batch) {
+    return { ok: true, text: `FEFO 校验通过：本单批次就是最早可发批次（${bestShelf}）` }
+  }
+  const mine = shelfText(shelfInfo(l.sku, l.batch))
+  return { ok: false, text: `FEFO 建议改拣批次 ${best.batch}（${bestShelf}），本单批次 ${l.batch}（${mine}）` }
+})
 
 function onScan(scan: ScanResult) {
   feedback.value = null
@@ -79,7 +104,11 @@ async function confirm() {
     <div class="card" v-if="activeLine">
       <div class="card-title">② 库位校验 <span class="sub">{{ verified ? '已校验' : '待校验' }}</span></div>
       <div class="feedback info" style="margin-bottom:8px">
-        应拣库位：<b>{{ activeLine.location }}</b> · 物料：<b>{{ skuName(activeLine.sku) }}</b>
+        应拣库位：<b>{{ activeLine.location }}</b> · 物料：<b>{{ skuName(activeLine.sku) }}</b> · 批次：<b>{{ activeLine.batch }}</b>
+      </div>
+      <div v-if="fefoHint" :class="['fefo', fefoHint.ok ? 'ok' : 'warn']">
+        <AppIcon name="shelf" />
+        <span>{{ fefoHint.text }}</span>
       </div>
       <ScanBox placeholder="扫描库位条码校验" hint="扫库位或物料，系统自动比对是否相符" @scan="onScan" />
       <div class="qty-row" style="margin-top:10px">
