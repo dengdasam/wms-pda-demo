@@ -32,6 +32,14 @@ function finishIfComplete(doc: Doc): Doc {
   return doc
 }
 
+/** 各作业类型的数量偏差用词：盘点说盘盈/盘亏，其余说多扫/少扫等 */
+const qtyWords: Record<Doc['type'], { over: string; short: string }> = {
+  receive: { over: '多扫', short: '少扫' },
+  pick: { over: '多拣', short: '少拣' },
+  count: { over: '盘盈', short: '盘亏' },
+  move: { over: '多移', short: '少移' }
+}
+
 /** 通用：按行 id 更新实扫数量 */
 export function scanLine(doc: Doc, lineId: string, qty: number, stocks: Stock[]): FlowResult {
   const next = cloneDoc(doc)
@@ -57,9 +65,10 @@ export function scanLine(doc: Doc, lineId: string, qty: number, stocks: Stock[])
   }
 
   const diff = qty - line.expectedQty
+  const words = qtyWords[doc.type]
   const msg = diff === 0
     ? `扫描成功：${line.sku} × ${qty}，数量准确`
-    : `扫描成功：${line.sku} × ${qty}，${diff > 0 ? `多扫 ${diff}` : `少扫 ${-diff}`}`
+    : `扫描成功：${line.sku} × ${qty}，${diff > 0 ? `${words.over} ${diff}` : `${words.short} ${-diff}`}`
   return { ok: true, message: msg, doc: next, stocks: nextStocks, line }
 }
 

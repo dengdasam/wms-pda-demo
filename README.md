@@ -2,7 +2,9 @@
 
 一个基于 [xiangqi-coach](https://github.com/dengdasam/xiangqi-coach) 框架骨架搭建的仓库作业 PDA 示例。框架结构完全复用（Capacitor 壳 + Vue3/Vite/TS + 原生插件桥 + IndexedDB），只把业务层从"象棋对练"换成"仓库作业"。
 
-<img src="docs/screenshots/receive.png" width="360" alt="收货入库界面" />
+<img src="docs/screenshots/01-receive.png" width="360" alt="收货入库界面" />
+
+> 九个界面状态（含校验通过、扫错拦截、盲盘/明盘、过滤结果）见 [`docs/screens.html`](docs/screens.html)，截图原图在 [`docs/screenshots/`](docs/screenshots)。
 
 ## 为什么用这个框架
 
@@ -49,6 +51,13 @@ npm install
 npm run dev          # 浏览器演示
 npm run build        # vue-tsc 类型检查 + vite 构建
 npm run test:domain  # 领域层自检（条码/库存/差异）
+```
+
+重新生成文档截图（需先起 dev server）：
+
+```bash
+npm run dev -- --port 5191
+python scripts/capture-screens.py   # 需 playwright + chromium，输出到 docs/screenshots/
 ```
 
 打包到 Android PDA：

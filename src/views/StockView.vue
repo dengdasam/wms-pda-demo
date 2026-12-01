@@ -11,10 +11,8 @@ const { stocks } = useWorkData()
 const { setFeedback, pushScan } = useSession()
 const keyword = ref('')
 const filterKind = ref<'all' | 'sku' | 'location'>('all')
-const feedback = ref('')
 
 function setFb(text: string) {
-  feedback.value = text
   setFeedback(true, text)
 }
 
@@ -45,7 +43,7 @@ function onScan(scan: ScanResult) {
   }
 }
 
-function reset() { keyword.value = ''; filterKind.value = 'all'; feedback.value = '' }
+function reset() { keyword.value = ''; filterKind.value = 'all'; setFeedback(true, '已清除筛选，显示全部库存') }
 </script>
 
 <template>
@@ -62,7 +60,6 @@ function reset() { keyword.value = ''; filterKind.value = 'all'; feedback.value 
         <input v-model="keyword" placeholder="或手动输入编码" style="flex:1;min-width:0;text-align:left;font-size:14px" />
         <button class="btn" style="flex:0 0 auto;white-space:nowrap" @click="reset">清除</button>
       </div>
-      <div class="scan-hint" v-if="feedback">{{ feedback }}</div>
     </div>
 
     <div class="card">

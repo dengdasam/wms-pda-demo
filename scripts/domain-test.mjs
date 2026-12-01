@@ -45,12 +45,15 @@ assert.equal(mv.stocks.find((s) => s.sku === '1002002' && s.location === 'A-01-0
 assert.equal(mv.stocks.find((s) => s.sku === '1002002' && s.location === 'C-03-05-01').qty, 20)
 console.log('✓ 移库库存转移')
 
-// 6. 盘点差异统计
+// 6. 盘点差异统计（用词按作业类型区分：盘亏而非少扫）
 const countDoc = seedDocs()[2]
-let s = scanLine(countDoc, 'CNT-001-L1', 120, seedStocks()).doc
-s = scanLine(s, 'CNT-001-L2', 55, seedStocks()).doc
+const c1 = scanLine(countDoc, 'CNT-001-L1', 120, seedStocks())
+let s = c1.doc
+const c2 = scanLine(s, 'CNT-001-L2', 55, seedStocks())
+s = c2.doc
 const d = countDiff(s)
 assert.equal(d.done, 1); assert.equal(d.short, 1); assert.equal(d.over, 0)
+assert.ok(c2.message.includes('盘亏'), `盘点偏差文案应为"盘亏"，实际：${c2.message}`)
 console.log('✓ 盘点差异统计')
 
 // 7. 库存增减不为负

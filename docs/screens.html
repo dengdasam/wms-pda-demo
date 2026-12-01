@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WMS PDA 界面示例 · 九屏实拍</title>
+<style>
+:root{
+  --bg:#F7F9FA; --paper:#FFFFFF; --ink:#22272B; --ink2:#66727B; --ink3:#94A0A8;
+  --line:#E2E7EB; --line2:#EDF0F3; --code:#F5F7F9;
+  --accent:#3B5A6A; --accent-soft:#EAF0F3; --accent-line:#C9D6DE;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+.layout{display:flex;align-items:flex-start;max-width:1320px;margin:0 auto;min-height:100vh}
+
+.sidebar{position:sticky;top:0;flex:0 0 238px;width:238px;height:100vh;overflow-y:auto;background:var(--paper);border-right:1px solid var(--line);padding:26px 18px 22px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:9px;margin-bottom:26px}
+.brand .sq{width:22px;height:22px;border-radius:5px;background:var(--accent);flex:0 0 auto}
+.brand .t{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.brand .s{font-size:11px;color:var(--ink3)}
+.nav-label{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--ink3);margin:0 0 9px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:baseline;gap:9px;text-decoration:none;color:var(--ink2);font-size:12.5px;padding:7px 9px;border-radius:5px;border-left:2px solid transparent;transition:background .15s,color .15s,border-color .15s}
+.nav a span{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.nav a.on{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.nav a.on span{color:var(--accent)}
+.side-rule{height:1px;background:var(--line);margin:22px 0 18px}
+.side-block{margin-bottom:20px}
+.side-block .k{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--ink3);margin-bottom:8px}
+.side-block .row{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);padding:3px 0}
+.side-block .row b{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.side-status{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:6px;padding:9px 11px;font-size:11.5px;color:var(--accent);line-height:1.6;margin-bottom:18px}
+.side-foot{margin-top:auto;font-size:11px;color:var(--ink3);line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+
+.content{flex:1;min-width:0;max-width:1040px;padding:38px 40px 76px}
+.masthead{padding-bottom:22px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--accent);margin-bottom:11px}
+h1{font-size:29px;font-weight:600;letter-spacing:-.025em;line-height:1.3;margin:0 0 9px}
+.masthead .meta{color:var(--ink2);font-size:12.5px;margin:0}
+
+.notice{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:6px;padding:14px 17px;margin-bottom:24px;font-size:12.5px;color:var(--ink2);line-height:1.75}
+.notice b{color:var(--accent);font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:26px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 15px 15px}
+.stat .n{font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.035em;color:var(--ink)}
+.stat .l{color:var(--ink2);font-size:11.5px;margin-top:4px}
+
+.sec{scroll-margin-top:76px;margin:36px 0 16px;display:flex;align-items:center;gap:11px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.sec .num{font-size:11px;font-weight:600;color:var(--ink3);letter-spacing:.08em;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.sec h2{font-size:17px;font-weight:600;letter-spacing:-.015em;margin:0}
+.tag{font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:5px;margin-left:auto;color:var(--ink2);background:var(--paper);white-space:nowrap}
+
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 6px}
+.shots.two{grid-template-columns:repeat(2,1fr)}
+.shots.one{grid-template-columns:minmax(0,330px)}
+.shot{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:11px 11px 13px;display:flex;flex-direction:column;gap:10px;break-inside:avoid}
+.shot img{width:100%;height:auto;display:block;border:1px solid var(--line2);border-radius:4px}
+.shot figcaption{font-size:11.5px;color:var(--ink2);line-height:1.6}
+.shot .cap-t{display:block;font-size:12px;color:var(--ink);font-weight:600;margin-bottom:3px}
+.shot .cap-n{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.06em}
+
+.lead-note{color:var(--ink2);font-size:12.5px;margin:0 0 14px}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--ink2);background:#F7F9FA}
+tr:last-child td{border-bottom:none}
+td b{font-weight:600;color:var(--ink)}
+code{font-family:var(--mono);font-size:11.5px;background:var(--code);padding:1px 5px;border-radius:3px;color:#4B555C}
+
+.callout{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 17px;font-size:12.5px;color:var(--ink2);margin-bottom:10px}
+.callout b{color:var(--accent)}
+
+.foot{margin-top:42px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink3);font-size:11.5px;line-height:1.8}
+.foot code{font-size:11px}
+
+.to-top{position:fixed;right:26px;bottom:26px;z-index:20;display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--accent);font-size:11.5px;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility .18s,border-color .15s,background .15s}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{border-color:var(--accent);background:var(--accent-soft)}
+.to-top svg{width:12px;height:12px;display:block;flex:0 0 auto}
+
+@media (max-width:1180px){
+  .shots{grid-template-columns:repeat(2,1fr)}
+  .shots.one{grid-template-columns:minmax(0,330px)}
+}
+@media (max-width:900px){
+  .layout{flex-direction:column}
+  .sidebar{position:static;width:100%;height:auto;flex:none;border-right:none;border-bottom:1px solid var(--line);padding:16px 18px}
+  .brand{margin-bottom:14px}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .nav a{border-left:none;border-bottom:2px solid transparent;border-radius:4px}
+  .nav a.on{border-left:none;border-bottom-color:var(--accent)}
+  .side-rule,.side-block,.side-status,.side-foot{display:none}
+  .content{padding:26px 18px 60px;max-width:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .shots,.shots.two,.shots.one{grid-template-columns:1fr}
+  .sec{scroll-margin-top:70px}
+  h1{font-size:25px}
+  .to-top{right:14px;bottom:14px}
+}
+@media print{
+  body{background:#fff}.sidebar{display:none}.content{padding:0;max-width:none}
+  .to-top{display:none!important}
+  .shot,.stat,.table-wrap{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+<div class="brand"><div class="sq"></div><div><div class="t">WMS PDA 界面</div><div class="s">九屏实拍 · 2026-12-01</div></div></div>
+<div class="nav-label">目录</div>
+<nav class="nav">
+<a href="#sec1" class="on"><span>01</span>收货入库</a>
+<a href="#sec2"><span>02</span>拣货出库</a>
+<a href="#sec3"><span>03</span>盘点</a>
+<a href="#sec4"><span>04</span>移库</a>
+<a href="#sec5"><span>05</span>库存查询</a>
+<a href="#sec6"><span>06</span>状态对照</a>
+</nav>
+<div class="side-rule"></div>
+<div class="side-block">
+<div class="k">概况</div>
+<div class="row"><span>截图</span><b>9 张</b></div>
+<div class="row"><span>作业场景</span><b>5 个</b></div>
+<div class="row"><span>视口</span><b>480×900</b></div>
+<div class="row"><span>控制台错误</span><b>0</b></div>
+<div class="row"><span>构建</span><b>36 模块</b></div>
+</div>
+<div class="side-status">全部截图为运行中的真实界面，非设计稿；每个场景独立浏览器上下文，数据从种子态开始。</div>
+<div class="side-foot">项目：wms-pda-demo<br>截图目录：docs/screenshots/<br>采集：Playwright + Chromium</div>
+</aside>
+
+<main class="content">
+
+<header class="masthead">
+<div class="eyebrow">界面示例 · WMS PDA · 演示数据</div>
+<h1>仓库作业 PDA · 九屏实拍</h1>
+<p class="meta">2026-12-01 &nbsp;·&nbsp; 收货 / 拣货 / 盘点 / 移库 / 库存 &nbsp;·&nbsp; 含正确态与拦截态</p>
+</header>
+
+<div class="notice"><b>这些是可交互界面的真实截图，不是设计稿。</b><br>九个状态由脚本在运行中的开发服务器上逐屏操作后抓取，覆盖各作业的关键节点：初始单据、选行待确认、校验通过、扫错拦截、盲盘/明盘、差异统计、过滤结果。</div>
+
+<div class="stats">
+<div class="stat"><div class="n">9</div><div class="l">界面截图</div></div>
+<div class="stat"><div class="n">5</div><div class="l">作业场景</div></div>
+<div class="stat"><div class="n">5</div><div class="l">界面层级</div></div>
+<div class="stat"><div class="n">0</div><div class="l">控制台错误</div></div>
+<div class="stat"><div class="n">7/7</div><div class="l">领域自检</div></div>
+</div>
+
+<div class="sec" id="sec1"><span class="num">01</span><h2>收货入库</h2><span class="tag">3 屏</span></div>
+<p class="lead-note">扫物料后自动带出应扫数量，确认后回写库存，顶部进度条与状态徽章同步更新。</p>
+<div class="shots">
+<figure class="shot">
+<img src="screenshots/01-receive.png" alt="收货入库初始界面" loading="lazy">
+<figcaption><span class="cap-t">初始单据</span><span class="cap-n">01-receive.png</span><br>作业信息卡显示主原料库、ASN 单号、进度 0/3 行；下方为三行待收明细，均为"未扫"。</figcaption>
+</figure>
+<figure class="shot">
+<img src="screenshots/02-receive-qty.png" alt="收货扫描后确认数量" loading="lazy">
+<figcaption><span class="cap-t">扫描后确认数量</span><span class="cap-n">02-receive-qty.png</span><br>扫物料条码后弹出"② 确认数量"卡片，默认填充应扫 30，可改数后确认收货。</figcaption>
+</figure>
+<figure class="shot">
+<img src="screenshots/03-receive-done.png" alt="收货确认后进度更新" loading="lazy">
+<figcaption><span class="cap-t">确认后进度更新</span><span class="cap-n">03-receive-done.png</span><br>确认后进度 1/3 行，状态转"处理中"，明细行显示 30/30 与"准确"标签，指导条反馈扫描成功。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec2"><span class="num">02</span><h2>拣货出库</h2><span class="tag">2 屏</span></div>
+<p class="lead-note">必须先扫库位校验一致才允许确认拣货；扫错库位直接拦截，按钮保持禁用。</p>
+<div class="shots two">
+<figure class="shot">
+<img src="screenshots/04-pick-verified.png" alt="拣货库位校验通过" loading="lazy">
+<figcaption><span class="cap-t">库位校验通过</span><span class="cap-n">04-pick-verified.png</span><br>扫对库位后卡片右上角转"已校验"，"确认拣货"按钮由灰变青绿可点。</figcaption>
+</figure>
+<figure class="shot">
+<img src="screenshots/05-pick-error.png" alt="拣货扫错库位拦截" loading="lazy">
+<figcaption><span class="cap-t">扫错库位拦截</span><span class="cap-n">05-pick-error.png</span><br>扫到 B-02-01-01 而应为 A-01-03-01，指导条转红色警示并给出两个值；确认按钮仍禁用。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec3"><span class="num">03</span><h2>盘点</h2><span class="tag">2 屏</span></div>
+<p class="lead-note">盲盘不显示账面避免先入为主，明盘显示账面供复核；底部四格统计准确 / 盘盈 / 盘亏 / 未盘。</p>
+<div class="shots two">
+<figure class="shot">
+<img src="screenshots/06-count-blind.png" alt="盘点盲盘与差异统计" loading="lazy">
+<figcaption><span class="cap-t">盲盘 + 差异统计</span><span class="cap-n">06-count-blind.png</span><br>录 110 而账面 120，明细标"短少"，统计变为盘亏 1、未盘 1；指导条写"盘亏 10"。</figcaption>
+</figure>
+<figure class="shot">
+<img src="screenshots/07-count-open.png" alt="盘点明盘显示账面" loading="lazy">
+<figcaption><span class="cap-t">明盘（显示账面）</span><span class="cap-n">07-count-open.png</span><br>切到明盘后录入区显示"账面 60"，模式按钮高亮切换，两种模式共用一套录入流程。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec4"><span class="num">04</span><h2>移库</h2><span class="tag">1 屏</span></div>
+<p class="lead-note">来源库位 → 目标库位必须扫目标库位校验通过，确认后来源扣减、目标增加。</p>
+<div class="shots one">
+<figure class="shot">
+<img src="screenshots/08-move-verified.png" alt="移库目标库位校验通过" loading="lazy">
+<figcaption><span class="cap-t">目标库位校验通过</span><span class="cap-n">08-move-verified.png</span><br>A-01-02-02 → C-03-05-01 转移 20 件；校验通过后"确认移库"可点，明细行同时显示来源与去向。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec5"><span class="num">05</span><h2>库存查询</h2><span class="tag">1 屏</span></div>
+<p class="lead-note">按物料 / 库位 / 批次扫码或手输过滤，列表显示可用量（在库 − 锁定）与锁定明细。</p>
+<div class="shots one">
+<figure class="shot">
+<img src="screenshots/09-stock-filter.png" alt="库存按物料过滤" loading="lazy">
+<figcaption><span class="cap-t">按物料过滤</span><span class="cap-n">09-stock-filter.png</span><br>扫物料 1002004 后自动切到"按物料"筛选，结果 1 条：可用 200，在库 200 / 锁定 0；无单据时进度条改显示库存健康度 5/5。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec6"><span class="num">06</span><h2>状态对照</h2><span class="tag">9 条</span></div>
+<div class="table-wrap">
+<table>
+<tr><th style="width:26%">截图</th><th style="width:22%">场景</th><th>界面上的关键变化</th></tr>
+<tr><td><b>01-receive</b></td><td>收货 · 初始</td><td>进度 0/3，三行"未扫"，指导条为中性提示</td></tr>
+<tr><td><b>02-receive-qty</b></td><td>收货 · 待确认</td><td>出现数量卡片，默认应扫 30，库存未变</td></tr>
+<tr><td><b>03-receive-done</b></td><td>收货 · 已确认</td><td>进度 1/3，状态"处理中"，库存 +30 落盘</td></tr>
+<tr><td><b>04-pick-verified</b></td><td>拣货 · 校验通过</td><td>"已校验"标记，确认按钮解锁</td></tr>
+<tr><td><b>05-pick-error</b></td><td>拣货 · 拦截</td><td>红色指导条给出应扫/实扫值，按钮保持禁用</td></tr>
+<tr><td><b>06-count-blind</b></td><td>盘点 · 盲盘</td><td>账面隐藏，盘亏 1 + 未盘 1，文案"盘亏 10"</td></tr>
+<tr><td><b>07-count-open</b></td><td>盘点 · 明盘</td><td>录入区显示账面 60，模式按钮切换高亮</td></tr>
+<tr><td><b>08-move-verified</b></td><td>移库 · 校验通过</td><td>来源→目标同屏可见，确认按钮解锁</td></tr>
+<tr><td><b>09-stock-filter</b></td><td>库存 · 过滤</td><td>筛选态切"按物料"，结果 1 条，可用量 200</td></tr>
+</table>
+</div>
+
+<div class="callout" style="margin-top:14px"><b>读图提示</b>：顶部三行为系统状态栏、作业信息卡（仓库 / 单号 / 状态 / 细进度条 / 计时）；中间为当前作业的主卡片；底部一行是常驻指导条，最后是五个 Tab。这套五层结构是全应用统一骨架，切页只换中间内容。</div>
+
+<div class="foot">数据为 <code>src/domain/seed.ts</code> 的演示主数据，非真实库存。截图二分倍率（960×1800 像素，对应 480×900 视口）。本页为本地单文件 HTML，零依赖，可直接双击打开。</div>
+
+</main>
+</div>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部" title="回到顶部" onclick="goTop()">
+<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 10V2M6 2L2.5 5.5M6 2L9.5 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span>回到顶部</span>
+</button>
+
+<script>
+function goTop(){
+  window.scrollTo({top:0,behavior:'smooth'});
+  var links=document.querySelectorAll('.nav a');
+  links.forEach(function(a){a.classList.remove('on');});
+  if(links.length){links[0].classList.add('on');}
+}
+function initTop(){
+  var btn=document.getElementById('toTop');
+  function sync(){ if(window.scrollY>380){btn.classList.add('show');}else{btn.classList.remove('show');} }
+  window.addEventListener('scroll',sync,{passive:true});
+  sync();
+}
+function initNav(){
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  var secs=[].slice.call(document.querySelectorAll('.sec[id]'));
+  if(!secs.length)return;
+  function sync(){
+    var y=window.scrollY+150, cur=secs[0];
+    secs.forEach(function(s){ if(s.getBoundingClientRect().top+window.scrollY<=y) cur=s; });
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id);});
+  }
+  window.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('resize',sync);
+  sync();
+}
+function initZoom(){
+  document.querySelectorAll('.shot img').forEach(function(img){
+    var a=document.createElement('a');
+    a.href=img.getAttribute('src'); a.target='_blank'; a.rel='noopener';
+    a.title='点击查看原图';
+    img.parentNode.insertBefore(a,img);
+    a.appendChild(img);
+    img.style.cursor='zoom-in';
+  });
+}
+initNav();
+initTop();
+initZoom();
+</script>
+</body>
+</html>
