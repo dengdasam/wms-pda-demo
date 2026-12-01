@@ -73,8 +73,6 @@ async function confirm() {
 
 <template>
   <div>
-    <div v-if="feedback" :class="['feedback', feedback.ok ? 'ok' : 'err']">{{ feedback.text }}</div>
-
     <div class="card">
       <div class="card-title">盘点模式</div>
       <div class="btn-row" style="margin:0">

@@ -35,7 +35,7 @@ function onKey(e: KeyboardEvent) {
         autocapitalize="characters"
         @keydown="onKey"
       />
-      <button class="scan-btn" :disabled="busy" @click="submit">确认</button>
+      <button class="scan-btn" :disabled="busy" @click="submit">扫码</button>
     </div>
     <div class="scan-hint">{{ hint || '支持 SKU:编码 / LOC:库位 / B:批次 / DOC:单号，扫码枪直接扫即可' }}</div>
   </div>

@@ -62,8 +62,6 @@ async function confirm() {
 
 <template>
   <div>
-    <div v-if="feedback" :class="['feedback', feedback.ok ? 'ok' : 'err']">{{ feedback.text }}</div>
-
     <div class="card">
       <div class="card-title">① 扫描收货单 / 物料条码</div>
       <ScanBox placeholder="扫 ASN 单号或物料条码" @scan="onScan" />

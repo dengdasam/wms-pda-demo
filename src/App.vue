@@ -42,7 +42,7 @@ const scannedCount = computed(() => currentDoc.value?.lines.filter((l) => l.scan
 const totalLines = computed(() => currentDoc.value?.lines.length ?? 0)
 const progressPct = computed(() => totalLines.value ? Math.round(scannedCount.value / totalLines.value * 100) : 0)
 
-// 库存页没有单据，侧栏改显示库存健康度（在库记录占比）
+// 库存页没有单据，进度条改显示库存健康度（有货记录占比）
 const inStockCount = computed(() => stocks.value.filter((s) => s.qty > s.locked).length)
 const stockPct = computed(() => stocks.value.length ? Math.round(inStockCount.value / stocks.value.length * 100) : 0)
 const sidePct = computed(() => tab.value === 'stock' ? stockPct.value : progressPct.value)
@@ -53,7 +53,7 @@ const statusLabel: Record<Doc['status'], string> = {
   pending: '待处理', processing: '处理中', done: '已完成', cancelled: '已取消'
 }
 
-// 计时器（对齐原型的双时钟：作业用时 / 待处理单据）
+// 计时器
 const now = ref(Date.now())
 const elapsed = computed(() => {
   const s = Math.max(0, Math.floor((now.value - startedAt.value) / 1000))
@@ -71,9 +71,8 @@ onMounted(async () => {
 })
 onUnmounted(() => { if (timer) clearInterval(timer) })
 
-// 全局扫码监听：扫码枪/模拟扫码都进流水；页面表单扫码由各页面 pushScan
+// 全局扫码监听：扫码枪/模拟扫码都进流水
 const { mode } = useScanner((r: ScanResult) => { pushScan(r) })
-
 const scanModeText = computed(() => mode.value === 'native' ? '扫码枪已连接' : '模拟扫码')
 </script>
 
@@ -83,65 +82,35 @@ const scanModeText = computed(() => mode.value === 'native' ? '扫码枪已连�
     <div class="statusbar">
       <span>{{ clockText }}</span>
       <span>WMS PDA · 仓库作业</span>
-      <span>{{ scanModeText }} ▮▮▮</span>
+      <span>{{ scanModeText }}</span>
     </div>
 
-    <!-- 双层作业信息头（对齐原型 matchbar） -->
-    <div class="jobbar">
-      <div class="wh-badge">{{ currentDoc ? currentDoc.warehouse.slice(0, 1) : '库' }}</div>
-      <div class="job-who">
-        <div class="job-name">
-          {{ currentDoc?.warehouse ?? '全库' }}
-          <span v-if="currentDoc" :class="['status-pill', currentDoc.status]">{{ statusLabel[currentDoc.status] }}</span>
+    <!-- 作业信息卡 -->
+    <div class="job-head">
+      <div class="job-badge">{{ currentDoc ? currentDoc.warehouse.slice(0, 1) : '库' }}</div>
+      <div class="job-info">
+        <div class="job-title-row">
+          <span class="job-title">{{ currentDoc?.warehouse ?? '全库' }}</span>
+          <span v-if="currentDoc" :class="['job-status', currentDoc.status]">{{ statusLabel[currentDoc.status] }}</span>
         </div>
         <div class="job-sub">{{ currentDoc?.refNo ?? '库存实时查询' }} · 作业员 示例账号</div>
+        <div class="job-progress-line"><div class="job-progress-fill" :style="{ width: sidePct + '%' }"></div></div>
+        <div class="job-meta"><span>进度 {{ sideNum }} {{ sideCap }}</span><span>待处理 {{ pendingCount }} 单 · 日志 {{ logs.length }} 条</span></div>
       </div>
       <div class="job-clock">
-        <div class="clock-v">{{ elapsed }}</div>
-        <div class="clock-l">作业用时</div>
-      </div>
-      <div class="job-clock">
-        <div class="clock-v">{{ String(pendingCount).padStart(2, '0') }}</div>
-        <div class="clock-l">待处理单</div>
+        <div class="v">{{ elapsed }}</div>
+        <div class="l">作业用时</div>
       </div>
     </div>
 
-    <!-- 主体：左侧作业进度 + 主作业区 -->
-    <div class="work-section">
-      <div class="side-progress">
-        <div class="side-track">
-          <div class="side-fill" :style="{ height: sidePct + '%' }"></div>
-          <div class="side-knob" :style="{ bottom: sidePct + '%' }"></div>
-        </div>
-        <div class="side-num">{{ sidePct }}<small>%</small></div>
-        <div class="side-label">{{ sideNum }} {{ sideCap }}</div>
-      </div>
-      <div class="work-main">
-        <component :is="current" />
-      </div>
+    <!-- 主作业区 -->
+    <div class="work-main">
+      <component :is="current" />
     </div>
 
-    <!-- 常驻作业指导卡（对齐原型 coach-card） -->
-    <div class="coach-card">
-      <div class="coach-top">
-        <span>作业指导</span>
-        <span :class="['grade', feedback ? (feedback.ok ? 'good' : 'bad') : '']">{{ feedback ? (feedback.ok ? '通过' : '异常') : '—' }}</span>
-        <span class="coach-meta">实时 · {{ ready ? '数据就绪' : '加载中' }}</span>
-      </div>
-      <div class="coach-text">{{ feedback?.text ?? hint }}</div>
-      <div class="coach-tip">提示：扫码后核对物料/库位，系统逐行校验并回写库存。</div>
-    </div>
-
-    <!-- 扫码流水（对齐原型着法条） -->
-    <div class="moves">
-      <div class="moves-head">
-        <span>扫码流水 <b>{{ recentScans.length }}</b></span>
-        <span>作业日志 {{ logs.length }} 条</span>
-      </div>
-      <div class="moves-row">
-        <span v-if="!recentScans.length" class="muted">尚无扫码</span>
-        <span v-for="(s, i) in recentScans" :key="`${s.at}-${i}`" class="chip" :class="s.kind">{{ s.raw }}</span>
-      </div>
+    <!-- 常驻指导条 -->
+    <div :class="['coach-line', !feedback ? 'idle' : (feedback.ok ? '' : 'err')]">
+      {{ feedback?.text ?? hint }}
     </div>
 
     <!-- 底部 Tab -->
