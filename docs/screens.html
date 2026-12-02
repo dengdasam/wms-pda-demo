@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WMS PDA 界面示例 · 十屏实拍</title>
+<title>WMS PDA 界面示例 · 十二屏实拍</title>
 <style>
 :root{
   --bg:#F7F9FA; --paper:#FFFFFF; --ink:#22272B; --ink2:#66727B; --ink3:#94A0A8;
@@ -116,7 +116,7 @@ code{font-family:var(--mono);font-size:11.5px;background:var(--code);padding:1px
 <div class="layout">
 
 <aside class="sidebar">
-<div class="brand"><div class="sq"></div><div><div class="t">WMS PDA 界面</div><div class="s">十屏实拍 · 2026-12-01</div></div></div>
+<div class="brand"><div class="sq"></div><div><div class="t">WMS PDA 界面</div><div class="s">十二屏实拍 · 2026-12-02</div></div></div>
 <div class="nav-label">目录</div>
 <nav class="nav">
 <a href="#sec1" class="on"><span>01</span>工作台与单据</a>
@@ -125,17 +125,18 @@ code{font-family:var(--mono);font-size:11.5px;background:var(--code);padding:1px
 <a href="#sec4"><span>04</span>盘点</a>
 <a href="#sec5"><span>05</span>移库</a>
 <a href="#sec6"><span>06</span>库存与保质期</a>
-<a href="#sec7"><span>07</span>日志与我的</a>
-<a href="#sec8"><span>08</span>状态对照</a>
+<a href="#sec7"><span>07</span>岗位权限</a>
+<a href="#sec8"><span>08</span>作业日志</a>
+<a href="#sec9"><span>09</span>状态对照</a>
 </nav>
 <div class="side-rule"></div>
 <div class="side-block">
 <div class="k">概况</div>
-<div class="row"><span>截图</span><b>10 张</b></div>
-<div class="row"><span>功能入口</span><b>7 个</b></div>
+<div class="row"><span>截图</span><b>12 张</b></div>
+<div class="row"><span>岗位</span><b>4 个</b></div>
 <div class="row"><span>底部 Tab</span><b>2 个</b></div>
 <div class="row"><span>控制台错误</span><b>0</b></div>
-<div class="row"><span>领域自检</span><b>11/11</b></div>
+<div class="row"><span>领域自检</span><b>12/12</b></div>
 </div>
 <div class="side-status">截图取自运行中的真实界面，非设计稿；每个场景独立浏览器上下文，数据从种子态开始。</div>
 <div class="side-foot">项目：wms-pda-demo<br>截图：docs/screenshots/<br>采集：Playwright + Chromium</div>
@@ -145,30 +146,30 @@ code{font-family:var(--mono);font-size:11.5px;background:var(--code);padding:1px
 
 <header class="masthead">
 <div class="eyebrow">界面示例 · WMS PDA · 演示数据</div>
-<h1>饮料/酒类仓库作业 PDA · 十屏实拍</h1>
+<h1>饮料/酒类仓库作业 PDA · 十二屏实拍</h1>
 <p class="meta">2026-12-01 &nbsp;·&nbsp; 工作台 / 收货 / 拣货 / 盘点 / 移库 / 库存 / 单据 / 日志 / 我的</p>
 </header>
 
-<div class="notice"><b>导航改成了一个主页面加功能入口，底部只留两个 Tab。</b><br>工作台承担概览与入口，作业页从入口进入、顶部带返回；单据中心可切换任意单据并直接跳到对应作业。截图覆盖了正常流程、FEFO 校验、温层拦截与临期预警。</div>
+<div class="notice"><b>导航是一个主页面加功能入口，底部只留两个 Tab；入口按岗位权限开放。</b><br>四个作业员岗位（收货/拣货/盘点/库管主管）看到的工作台与单据范围不同，切换后立即生效并本地保存。截图覆盖正常流程、FEFO 校验、温层拦截、临期预警与权限差异。</div>
 
 <div class="stats">
-<div class="stat"><div class="n">10</div><div class="l">界面截图</div></div>
+<div class="stat"><div class="n">12</div><div class="l">界面截图</div></div>
 <div class="stat"><div class="n">7</div><div class="l">功能入口</div></div>
-<div class="stat"><div class="n">3</div><div class="l">校验维度</div></div>
+<div class="stat"><div class="n">4</div><div class="l">作业员岗位</div></div>
 <div class="stat"><div class="n">0</div><div class="l">控制台错误</div></div>
-<div class="stat"><div class="n">11/11</div><div class="l">领域自检</div></div>
+<div class="stat"><div class="n">12/12</div><div class="l">领域自检</div></div>
 </div>
 
 <div class="sec" id="sec1"><span class="num">01</span><h2>工作台与单据</h2><span class="tag">2 屏</span></div>
-<p class="lead-note">首页把"今天要干什么"摆在最前：待处理单量、保质期预警、七个功能入口、最近作业。单据中心列出全部单据，点一张就进对应作业页。</p>
+<p class="lead-note">首页把"今天要干什么"摆在最前：本岗位待处理单量、保质期预警、按岗位开放的功能入口、最近作业。单据中心只列本岗位有权处理的单据，点一张就进对应作业页。</p>
 <div class="shots two">
 <figure class="shot">
 <img src="screenshots/01-home.png" alt="工作台首页" loading="lazy">
-<figcaption><span class="cap-t">工作台 · 概览与入口</span><span class="cap-n">01-home.png</span><br>四格概览（待处理 4 / 进行中 / 已完成 / 库存行 7）+ 橙色预警条"1 个批次临期、1 个批次已过期"（点击直达库存）；下方七个入口，底部只剩「首页 / 我的」两个 Tab。</figcaption>
+<figcaption><span class="cap-t">工作台 · 收货员视角</span><span class="cap-n">01-home.png</span><br>张伟（收货员）登录：四格概览显示"我的待处理 1"，橙色预警条"1 个批次临期、1 个批次已过期"；入口只开放 4 项（收货/库存/单据/日志），标题右侧标注"可进 4/7 项"，下方一行说明其余入口由岗位控制。</figcaption>
 </figure>
 <figure class="shot">
 <img src="screenshots/02-docs.png" alt="单据中心" loading="lazy">
-<figcaption><span class="cap-t">单据中心 · 切换作业</span><span class="cap-n">02-docs.png</span><br>状态筛选 chip 带数量（全部 4 / 待处理 4 / 进行中 0），每张单据显示类型徽章、外部单号、仓库、行进度与进度条；点击直接进入该单据的作业页。</figcaption>
+<figcaption><span class="cap-t">单据中心 · 主管全量单据</span><span class="cap-n">02-docs.png</span><br>陈主管（库管主管）可见全部 4 张单据：状态筛选 chip 带数量，每张显示类型徽章、外部单号、仓库、行进度与进度条；点击直接进入该单据的作业页。换成收货员只剩收货单。</figcaption>
 </figure>
 </div>
 
@@ -186,7 +187,7 @@ code{font-family:var(--mono);font-size:11.5px;background:var(--code);padding:1px
 <div class="shots one">
 <figure class="shot">
 <img src="screenshots/04-pick.png" alt="拣货 FEFO 建议" loading="lazy">
-<figcaption><span class="cap-t">FEFO 批次校验</span><span class="cap-n">04-pick.png</span><br>绿色提示"FEFO 校验通过：本单批次就是最早可发批次（剩 240 天）"。应拣信息里同时给出库位、物料与批次，扫库位一致后才允许确认。</figcaption>
+<figcaption><span class="cap-t">FEFO 批次校验</span><span class="cap-n">04-pick.png</span><br>绿色提示"FEFO 校验通过：本单批次就是最早可发批次（剩 239 天）"。应拣信息里同时给出库位、物料与批次，扫库位一致后才允许确认。</figcaption>
 </figure>
 </div>
 
@@ -217,43 +218,60 @@ code{font-family:var(--mono);font-size:11.5px;background:var(--code);padding:1px
 </figure>
 <figure class="shot">
 <img src="screenshots/08-stock-near.png" alt="临期筛选" loading="lazy">
-<figcaption><span class="cap-t">临期筛选</span><span class="cap-n">08-stock-near.png</span><br>点"临期 1"后只剩淡爽啤酒批次 20260620：橙色的"临期 16 天"标签，可用 40 箱；阈值 30 天写在卡片标题旁。</figcaption>
+<figcaption><span class="cap-t">临期筛选</span><span class="cap-n">08-stock-near.png</span><br>点"临期 1"后只剩淡爽啤酒批次 20260620：橙色的"临期 15 天"标签，可用 40 箱；阈值 30 天写在卡片标题旁。</figcaption>
 </figure>
 </div>
 
-<div class="sec" id="sec7"><span class="num">07</span><h2>日志与我的</h2><span class="tag">2 屏</span></div>
-<p class="lead-note">每次扫码确认都留痕，可按作业类型筛选；我的页面汇总数据量、扫码方式与演示数据重置。</p>
+<div class="sec" id="sec7"><span class="num">07</span><h2>岗位权限</h2><span class="tag">3 屏</span></div>
+<p class="lead-note">四个岗位：收货员、拣货员、盘点员、库管主管。入口、单据范围与作业页权限都随岗位变化，切换后立即生效并本地保存。</p>
 <div class="shots two">
+<figure class="shot">
+<img src="screenshots/10-me.png" alt="我的 · 岗位权限" loading="lazy">
+<figcaption><span class="cap-t">我的 · 岗位权限</span><span class="cap-n">10-me.png</span><br>作业员卡显示姓名、岗位标签、工号与所属仓库；权限区列出职责范围与"可进入口 4/7"，绿色为可进、灰色删除线为无权进入，下方可切换作业员。</figcaption>
+</figure>
+<figure class="shot">
+<img src="screenshots/11-switch.png" alt="切换作业员" loading="lazy">
+<figcaption><span class="cap-t">切换作业员</span><span class="cap-n">11-switch.png</span><br>底部面板列出四个岗位与各自入口数量，当前作业员高亮并打勾；切换后首页入口、单据范围与作业页权限同步变化，刷新页面仍保持。</figcaption>
+</figure>
+</div>
+<div class="shots one" style="margin-top:14px">
+<figure class="shot">
+<img src="screenshots/12-supervisor.png" alt="主管视角工作台" loading="lazy">
+<figcaption><span class="cap-t">主管视角 · 七个入口全开</span><span class="cap-n">12-supervisor.png</span><br>同一个工作台切到陈主管后，入口从 4 项变为 7 项、标注"可进 7/7 项"、权限提示消失，"我的待处理"也变成全部单据的待处理数——权限不只是一层遮罩。</figcaption>
+</figure>
+</div>
+
+<div class="sec" id="sec8"><span class="num">08</span><h2>作业日志</h2><span class="tag">1 屏</span></div>
+<p class="lead-note">每次扫码确认都留痕，可按作业类型筛选。</p>
+<div class="shots one">
 <figure class="shot">
 <img src="screenshots/09-logs.png" alt="作业日志时间线" loading="lazy">
 <figcaption><span class="cap-t">作业日志时间线</span><span class="cap-n">09-logs.png</span><br>完成一次收货后生成的记录：时间、动作、明细（物料 × 数量与判定结果）、所属单据，按类型 chip 可筛选。</figcaption>
 </figure>
-<figure class="shot">
-<img src="screenshots/10-me.png" alt="我的页面" loading="lazy">
-<figcaption><span class="cap-t">我的 · 数据与设置</span><span class="cap-n">10-me.png</span><br>作业员卡、单据/库存/日志数量、扫码方式与临期阈值；演示数据区可两步确认重置（清空进度、库存变动与日志后重新载入种子）。</figcaption>
-</figure>
 </div>
 
-<div class="sec" id="sec8"><span class="num">08</span><h2>状态对照</h2><span class="tag">10 条</span></div>
+<div class="sec" id="sec9"><span class="num">09</span><h2>状态对照</h2><span class="tag">12 条</span></div>
 <div class="table-wrap">
 <table>
 <tr><th style="width:24%">截图</th><th style="width:22%">场景</th><th>界面上的关键变化</th></tr>
-<tr><td><b>01-home</b></td><td>工作台</td><td>待处理 4 单；预警条 1 临期 + 1 过期；七个入口</td></tr>
-<tr><td><b>02-docs</b></td><td>单据中心</td><td>筛选带数量，四张单据可点进作业页</td></tr>
+<tr><td><b>01-home</b></td><td>工作台 · 收货员</td><td>我的待处理 1；入口 4/7；有权限提示</td></tr>
+<tr><td><b>02-docs</b></td><td>单据中心 · 主管</td><td>四张单据全可见，筛选带数量</td></tr>
 <tr><td><b>03-receive</b></td><td>收货 · 待确认</td><td>数量卡默认 30，标注"应扫 30 箱"</td></tr>
-<tr><td><b>04-pick</b></td><td>拣货 · FEFO</td><td>绿色通过提示，附带剩余 240 天</td></tr>
+<tr><td><b>04-pick</b></td><td>拣货 · FEFO</td><td>绿色通过提示，附带剩余 239 天</td></tr>
 <tr><td><b>05-count</b></td><td>盘点 · 明盘</td><td>账面 60 箱可见，模式按钮高亮</td></tr>
 <tr><td><b>06-move</b></td><td>移库 · 温层</td><td>冷藏→常温被拦截，确认按钮禁用</td></tr>
 <tr><td><b>07-stock</b></td><td>库存 · 全量</td><td>7 条按过期/临期/正常排序，带温层徽章</td></tr>
-<tr><td><b>08-stock-near</b></td><td>库存 · 临期</td><td>筛出 1 条，临期 16 天</td></tr>
+<tr><td><b>08-stock-near</b></td><td>库存 · 临期</td><td>筛出 1 条，临期 15 天</td></tr>
 <tr><td><b>09-logs</b></td><td>日志</td><td>收货确认后生成时间线记录</td></tr>
-<tr><td><b>10-me</b></td><td>我的</td><td>数据概览、扫码方式、两步重置</td></tr>
+<tr><td><b>10-me</b></td><td>我的 · 权限</td><td>可进入口 4/7，灰色为无权项</td></tr>
+<tr><td><b>11-switch</b></td><td>切换作业员</td><td>四个岗位，当前项高亮打勾</td></tr>
+<tr><td><b>12-supervisor</b></td><td>工作台 · 主管</td><td>入口 7/7，权限提示消失</td></tr>
 </table>
 </div>
 
-<div class="callout" style="margin-top:14px"><b>界面骨架</b>：顶部系统状态栏 → 功能页返回栏 → 作业信息卡（仓库 / 单号 / 状态 / 细进度条 / 计时）→ 主内容 → 底部指导条 → 底部 Tab。首页与我的两页不带作业信息卡与指导条，只保留状态栏与 Tab。</div>
+<div class="callout" style="margin-top:14px"><b>界面骨架</b>：顶部系统状态栏（含当前作业员与岗位）→ 功能页返回栏 → 作业信息卡（仓库 / 单号 / 状态 / 细进度条 / 计时）→ 主内容 → 底部指导条 → 底部 Tab。首页与我的两页不带作业信息卡与指导条，只保留状态栏与 Tab。</div>
 
-<div class="foot">数据为 <code>src/domain/seed.ts</code> 的演示主数据，非真实库存；保质期由"生产日期批次 + 保质期天数"实时计算，基准日为截图当天。本页为本地单文件 HTML，零依赖，可直接双击打开。</div>
+<div class="foot">数据为 <code>src/domain/seed.ts</code> 的演示主数据，非真实库存；保质期由"生产日期批次 + 保质期天数"实时计算，基准日为截图当天。岗位权限仅做前端可见性控制，真实系统须由服务端按登录态校验。本页为本地单文件 HTML，零依赖，可直接双击打开。</div>
 
 </main>
 </div>

@@ -3,9 +3,14 @@ import { computed, ref } from 'vue'
 import type { Doc, DocStatus } from '../domain/model'
 import type { PageKey } from '../nav'
 import { useWorkData } from '../composables/useWorkData'
+import { useOperator } from '../composables/useOperator'
 
 const emit = defineEmits<{ (e: 'open', key: PageKey, docId: string): void }>()
 const { docs } = useWorkData()
+const { allowedDocTypes, current } = useOperator()
+
+/** 只显示当前岗位有权处理的单据类型 */
+const myDocs = computed(() => docs.value.filter((d) => allowedDocTypes.value.includes(d.type)))
 
 const filter = ref<'all' | DocStatus>('all')
 
@@ -21,13 +26,13 @@ const typePage: Record<Doc['type'], PageKey> = { receive: 'receive', pick: 'pick
 const statusText: Record<DocStatus, string> = { pending: '待处理', processing: '进行中', done: '已完成', cancelled: '已取消' }
 
 const list = computed(() =>
-  docs.value
+  myDocs.value
     .filter((d) => filter.value === 'all' || d.status === filter.value)
     .sort((a, b) => b.updatedAt - a.updatedAt)
 )
 
 const countOf = (k: 'all' | DocStatus) =>
-  k === 'all' ? docs.value.length : docs.value.filter((d) => d.status === k).length
+  k === 'all' ? myDocs.value.length : myDocs.value.filter((d) => d.status === k).length
 
 function scanned(d: Doc) { return d.lines.filter((l) => l.scanned).length }
 function hhmm(at: number) {
@@ -37,6 +42,10 @@ function hhmm(at: number) {
 
 <template>
   <div>
+    <div class="scope-note">
+      {{ current.roleLabel }} 只能看到本人岗位可处理的单据（{{ myDocs.length }} 张）
+    </div>
+
     <div class="filter-row">
       <button v-for="f in filters" :key="f.key" :class="['chip', filter === f.key ? 'on' : '']" type="button"
         @click="filter = f.key">

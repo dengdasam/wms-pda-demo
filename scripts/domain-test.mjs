@@ -8,6 +8,7 @@ import { scanLine, findLineByBarcode, adjustStock, validatePick, countDiff } fro
 import { seedDocs, seedStocks } from '../src/domain/seed.ts'
 import { shelfInfo, shelfSummary, fefoSuggest } from '../src/domain/shelf.ts'
 import { validateTempZone } from '../src/domain/zone.ts'
+import { OPERATORS, operatorById, canAccess, docTypesOf, roleScope } from '../src/domain/operator.ts'
 
 // 1. 条码解析
 assert.equal(parseBarcode('SKU:1002001').kind, 'sku')
@@ -98,5 +99,20 @@ const onlyExpired = seedStocks().filter((s) => !(s.sku === '1002003' && s.batch 
 assert.equal(fefoSuggest('1002003', onlyExpired, NOW), null)
 assert.equal(fefoSuggest('9999999', seedStocks(), NOW), null)
 console.log('✓ FEFO 先到期先出（跳过过期批次）')
+
+// 12. 岗位权限：入口可见性与单据范围
+const receiver = OPERATORS.find((o) => o.role === 'receiver')
+const picker = OPERATORS.find((o) => o.role === 'picker')
+const supervisor = OPERATORS.find((o) => o.role === 'supervisor')
+assert.equal(canAccess(receiver, 'receive'), true)
+assert.equal(canAccess(receiver, 'pick'), false)
+assert.equal(canAccess(receiver, 'stock'), true)          // 库存与日志所有岗位可看
+assert.equal(canAccess(receiver, 'logs'), true)
+assert.deepEqual(docTypesOf(picker), ['pick'])            // 拣货员只看拣货单
+assert.equal(docTypesOf(supervisor).length, 4)            // 主管四类单据全看
+assert.equal(receiver.pages.length, 4)
+assert.equal(operatorById('not-exist').id, OPERATORS[0].id) // 未知 id 回退默认
+assert.ok(roleScope(supervisor).includes('全部'))
+console.log('✓ 岗位权限与单据范围')
 
 console.log('\n全部领域层自检通过')

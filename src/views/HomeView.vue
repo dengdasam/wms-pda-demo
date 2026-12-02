@@ -3,14 +3,21 @@ import { computed } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import { PAGES, type PageKey } from '../nav'
 import { useWorkData } from '../composables/useWorkData'
+import { useOperator } from '../composables/useOperator'
 import { shelfSummary } from '../domain/shelf'
 
 const emit = defineEmits<{ (e: 'open', key: PageKey): void }>()
 const { docs, stocks, logs } = useWorkData()
+const { current, allowed, allowedDocTypes } = useOperator()
 
-const pending = computed(() => docs.value.filter((d) => d.status === 'pending').length)
-const processing = computed(() => docs.value.filter((d) => d.status === 'processing').length)
-const doneCount = computed(() => docs.value.filter((d) => d.status === 'done').length)
+/** 只显示当前岗位能进的入口 */
+const entries = computed(() => PAGES.filter((p) => allowed(p.key)))
+/** 概览只统计本岗位能处理的单据 */
+const myDocs = computed(() => docs.value.filter((d) => allowedDocTypes.value.includes(d.type)))
+
+const pending = computed(() => myDocs.value.filter((d) => d.status === 'pending').length)
+const processing = computed(() => myDocs.value.filter((d) => d.status === 'processing').length)
+const doneCount = computed(() => myDocs.value.filter((d) => d.status === 'done').length)
 const warnings = computed(() => shelfSummary(stocks.value))
 const warnTotal = computed(() => warnings.value.near + warnings.value.expired)
 
@@ -37,12 +44,15 @@ function docLabel(id: string) {
 <template>
   <div class="home">
     <div class="hero">
-      <div class="hero-greet">{{ greet }}，示例账号</div>
-      <div class="hero-sub">{{ today }} · 酒类成品库</div>
+      <div class="hero-greet">
+        {{ greet }}，{{ current.name }}
+        <span class="role-chip">{{ current.roleLabel }}</span>
+      </div>
+      <div class="hero-sub">{{ today }} · {{ current.warehouse }}</div>
     </div>
 
     <div class="mini-row">
-      <div class="mini"><div class="mini-n">{{ pending }}</div><div class="mini-l">待处理</div></div>
+      <div class="mini"><div class="mini-n">{{ pending }}</div><div class="mini-l">我的待处理</div></div>
       <div class="mini"><div class="mini-n">{{ processing }}</div><div class="mini-l">进行中</div></div>
       <div class="mini"><div class="mini-n">{{ doneCount }}</div><div class="mini-l">已完成</div></div>
       <div class="mini"><div class="mini-n">{{ stocks.length }}</div><div class="mini-l">库存行</div></div>
@@ -56,13 +66,19 @@ function docLabel(id: string) {
       <AppIcon name="chevron" />
     </button>
 
-    <div class="sec-title">作业功能</div>
+    <div class="sec-title">
+      作业功能
+      <span class="sec-hint">{{ current.roleLabel }} · 可进 {{ entries.length }}/{{ PAGES.length }} 项</span>
+    </div>
     <div class="entry-grid">
-      <button v-for="p in PAGES" :key="p.key" class="entry" type="button" @click="emit('open', p.key)">
+      <button v-for="p in entries" :key="p.key" class="entry" type="button" @click="emit('open', p.key)">
         <span class="entry-ic"><AppIcon :name="p.icon" /></span>
         <span class="entry-t">{{ p.title }}</span>
         <span class="entry-d">{{ p.desc }}</span>
       </button>
+    </div>
+    <div v-if="entries.length < PAGES.length" class="perm-note">
+      其余入口由岗位权限控制，切到「我的 → 切换作业员」可查看其他岗位。
     </div>
 
     <div class="sec-title">最近作业</div>

@@ -10,7 +10,7 @@
 ├──────────────────────────────────────────────────────┤
 │  composables/  useWorkData / useScanner / useSession  │  状态层
 ├──────────────────────────────────────────────────────┤
-│  domain/  model / barcode / flows / shelf / zone / seed│  领域层（纯函数）
+│  domain/  model / barcode / flows / shelf / zone / operator / seed │  领域层（纯函数）
 ├──────────────────────────────────────────────────────┤
 │  data/db.ts  IndexedDB                                │  持久层
 │  plugins/BarcodeScanner  扫码桥                        │  硬件抽象层
@@ -19,7 +19,7 @@
 └──────────────────────────────────────────────────────┘
 ```
 
-依赖方向单向向下。领域层不 import 任何 Vue/浏览器 API，可在 Node 下直接单测（`npm run test:domain`，11 项）。
+依赖方向单向向下。领域层不 import 任何 Vue/浏览器 API，可在 Node 下直接单测（`npm run test:domain`，12 项）。
 
 ### 导航：一个主页面 + 功能入口
 
@@ -86,7 +86,19 @@ Vue 的 `ref`/`reactive` 会包裹 Proxy，IndexedDB 的结构化克隆不接受
 - 种子数据里刻意放了一条"冷藏 → 常温"的移库明细用于演示拦截
 - 温层不只影响校验，也参与界面表达：库存列表显示常温/冷藏徽章，移库卡片显示"温层 冷藏 → 常温 · 该品需冷藏"
 
-### 6. 领域层与界面解耦
+### 6. 岗位权限：入口、单据、页面三层收敛
+
+`domain/operator.ts` 定义四个岗位，每个岗位声明可进入口 `pages`；由它派生出两层约束：
+
+- **入口层**：`HomeView` 用 `PAGES.filter(allowed)` 只渲染有权入口，并标注"可进 N/7 项"
+- **单据层**：`docTypesOf(op)` 把入口映射成单据类型，`DocsView` 与首页"我的待处理"都按它过滤
+- **页面层**：`App.vue` 的 `open()` 先判权限再切页，切换作业员时 `watch(currentId)` 检查当前页是否仍有权，无权则退回首页
+
+状态放在 `composables/useOperator.ts`（模块级 ref + `localStorage` 持久化），`allowed()` 是唯一判定入口，避免各页面各写一套规则。
+
+**边界要说清楚**：这只是前端可见性控制，只解决"PDA 上不出现无关入口"。真实系统必须由服务端按登录态与角色校验，前端隐藏不能当安全边界——代码注释与 README 都标了这一点。
+
+### 7. 领域层与界面解耦
 
 `domain/seed.ts` 提供模拟主数据。接真实 WMS 时只换 seed 为 API 拉取，`flows.ts` / `shelf.ts` / `zone.ts` 和所有 view 不用动。
 
@@ -99,3 +111,4 @@ Vue 的 `ref`/`reactive` 会包裹 Proxy，IndexedDB 的结构化克隆不接受
 - 保质期以浏览器本地时间为基准，真实系统应取设备授时或服务端时间
 - 温层只分常温/冷藏两级，未覆盖阴凉、恒温等更细分区
 - 过期批次只做展示与排除，未实现锁定、隔离库位与报废单据
+- 岗位权限是前端可见性控制，未接登录态与后端校验；示例作业员硬编码在 `operator.ts`

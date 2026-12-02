@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import HomeView from './views/HomeView.vue'
 import MeView from './views/MeView.vue'
 import ReceiveView from './views/ReceiveView.vue'
@@ -14,12 +14,14 @@ import { pageMeta, type PageKey } from './nav'
 import { useWorkData } from './composables/useWorkData'
 import { useScanner } from './composables/useScanner'
 import { useSession } from './composables/useSession'
+import { useOperator } from './composables/useOperator'
 import type { ScanResult, Doc } from './domain/model'
 
 type Tab = 'home' | 'me'
 
 const { init, docs, logs } = useWorkData()
 const { activeDocId, feedback, hint, startedAt, pushScan, setContext, clearFeedback } = useSession()
+const { currentId, current, allowed } = useOperator()
 
 const tab = ref<Tab>('home')
 const page = ref<PageKey | null>(null)
@@ -74,8 +76,9 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 const { mode } = useScanner((r: ScanResult) => { pushScan(r) })
 const scanModeText = computed(() => (mode.value === 'native' ? '扫码枪已连接' : '模拟扫码'))
 
-/** 打开功能页；作业类页面同时把单据上下文切过去 */
+/** 打开功能页；作业类页面同时把单据上下文切过去。无权限的入口直接拒绝。 */
 function open(key: PageKey, docId?: string) {
+  if (!allowed(key)) return
   page.value = key
   clearFeedback()
   const t = docTypeOfPage[key]
@@ -84,6 +87,14 @@ function open(key: PageKey, docId?: string) {
     setContext(target?.id ?? null, null)
   }
 }
+
+/** 切换作业员后，若当前页面已不在权限范围内，退回首页 */
+watch(currentId, () => {
+  if (page.value && !allowed(page.value)) {
+    page.value = null
+    clearFeedback()
+  }
+})
 
 function back() {
   page.value = null
@@ -107,7 +118,7 @@ function switchTab(id: Tab) {
     <!-- 系统状态栏 -->
     <div class="statusbar">
       <span>{{ clockText }}</span>
-      <span>WMS PDA · 仓库作业</span>
+      <span>{{ current.name }} · {{ current.roleLabel }}</span>
       <span>{{ scanModeText }}</span>
     </div>
 
@@ -128,7 +139,7 @@ function switchTab(id: Tab) {
             <span class="job-title">{{ currentDoc?.warehouse ?? '全库' }}</span>
             <span v-if="currentDoc" :class="['job-status', currentDoc.status]">{{ statusLabel[currentDoc.status] }}</span>
           </div>
-          <div class="job-sub">{{ currentDoc?.refNo ?? '未选择单据' }} · 作业员 示例账号</div>
+          <div class="job-sub">{{ currentDoc?.refNo ?? '未选择单据' }} · 作业员 {{ current.name }}</div>
           <div class="job-progress-line"><div class="job-progress-fill" :style="{ width: progressPct + '%' }"></div></div>
           <div class="job-meta">
             <span>进度 {{ scannedCount }}/{{ totalLines }} 行</span>

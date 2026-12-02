@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
-import type { PageKey } from '../nav'
+import { PAGES, pageMeta, type PageKey } from '../nav'
 import { useWorkData } from '../composables/useWorkData'
+import { useOperator } from '../composables/useOperator'
+import { roleScope } from '../domain/operator'
 
 const props = defineProps<{ mode: 'simulation' | 'native' }>()
 const emit = defineEmits<{ (e: 'open', key: PageKey): void }>()
 const { docs, stocks, logs, resetData } = useWorkData()
+const { operators, current, allowed, switchTo } = useOperator()
 
 const confirming = ref(false)
 const busy = ref(false)
 const done = ref(false)
+const picking = ref(false)
+
+const granted = computed(() => PAGES.filter((p) => allowed(p.key)))
+const denied = computed(() => PAGES.filter((p) => !allowed(p.key)))
 
 async function doReset() {
   if (busy.value) return
@@ -21,17 +28,39 @@ async function doReset() {
   done.value = true
   setTimeout(() => { done.value = false }, 2400)
 }
+
+function pick(id: string) {
+  switchTo(id)
+  picking.value = false
+}
 </script>
 
 <template>
   <div class="me">
     <div class="card user-card">
-      <div class="avatar">示</div>
+      <div class="avatar">{{ current.name.slice(0, 1) }}</div>
       <div class="user-info">
-        <div class="user-name">示例账号</div>
-        <div class="user-meta">工号 EMP-0231 · 酒类成品库</div>
+        <div class="user-name">
+          {{ current.name }}
+          <span class="role-chip">{{ current.roleLabel }}</span>
+        </div>
+        <div class="user-meta">工号 {{ current.code }} · {{ current.warehouse }}</div>
       </div>
       <span class="pill">在岗</span>
+    </div>
+
+    <div class="sec-title">岗位权限</div>
+    <div class="card">
+      <div class="kv-row"><span>职责范围</span><b>{{ roleScope(current) }}</b></div>
+      <div class="kv-row"><span>可进入口</span><b>{{ granted.length }} / {{ PAGES.length }}</b></div>
+      <div class="perm-chips">
+        <span v-for="p in granted" :key="p.key" class="perm-chip on">{{ pageMeta(p.key).title }}</span>
+        <span v-for="p in denied" :key="p.key" class="perm-chip off">{{ pageMeta(p.key).title }}</span>
+      </div>
+      <div class="muted-note" style="margin:10px 0 0">
+        灰色为该岗位无权进入的入口。示例仅做前端可见性控制，真实系统须由服务端按登录态校验。
+      </div>
+      <button class="btn" style="margin-top:12px" @click="picking = true">切换作业员</button>
     </div>
 
     <div class="sec-title">我的数据</div>
@@ -74,11 +103,29 @@ async function doReset() {
 
     <div class="sec-title">关于</div>
     <div class="card">
-      <div class="kv-row"><span>应用</span><b>WMS PDA 示例 v0.2.0</b></div>
+      <div class="kv-row"><span>应用</span><b>WMS PDA 示例 v0.3.0</b></div>
       <div class="kv-row"><span>技术栈</span><b>Capacitor 7 · Vue 3 · Vite · TS</b></div>
       <div class="kv-row"><span>数据存储</span><b>IndexedDB（离线可用）</b></div>
       <div class="muted-note" style="margin-top:10px">
         演示项目，非生产系统：无登录鉴权与后台同步，单据与库存均为模拟数据。
+      </div>
+    </div>
+
+    <!-- 切换作业员 -->
+    <div v-if="picking" class="sheet-mask" @click.self="picking = false">
+      <div class="sheet">
+        <div class="sheet-title">切换作业员</div>
+        <div class="sheet-sub">切换后首页入口、单据范围与作业页权限会同步变化</div>
+        <button v-for="op in operators" :key="op.id" :class="['op-item', op.id === current.id ? 'on' : '']"
+          type="button" @click="pick(op.id)">
+          <span class="op-avatar">{{ op.name.slice(0, 1) }}</span>
+          <span class="op-main">
+            <span class="op-name">{{ op.name }} <em>{{ op.roleLabel }}</em></span>
+            <span class="op-meta">{{ op.code }} · {{ op.warehouse }} · {{ op.pages.length }} 个入口</span>
+          </span>
+          <AppIcon v-if="op.id === current.id" name="check" />
+        </button>
+        <button class="btn" style="margin-top:12px" @click="picking = false">取消</button>
       </div>
     </div>
   </div>

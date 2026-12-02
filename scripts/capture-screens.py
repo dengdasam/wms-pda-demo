@@ -52,9 +52,11 @@ def shot(pg, name, desc):
     results.append((name, desc, note(pg)))
 
 
-def run(pw, name, desc, fn):
+def run(pw, name, desc, fn, operator="op-zhang"):
     browser = pw.chromium.launch(headless=True)
     ctx = browser.new_context(viewport={"width": 480, "height": 900}, device_scale_factor=2)
+    # 以指定作业员身份起上下文（权限决定入口可见性）
+    ctx.add_init_script(f"try{{localStorage.setItem('wms-pda-operator','{operator}')}}catch(e){{}}")
     pg = ctx.new_page()
     errs = []
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
@@ -130,29 +132,51 @@ def s_logs(pg):
 
 
 def s_me(pg):
-    """我的：数据概览与设置"""
+    """我的：岗位权限 + 数据概览 + 设置"""
     pg.locator('.tab:has-text("我的")').click()
     pg.wait_for_timeout(400)
 
 
+def s_switch(pg):
+    """切换作业员面板"""
+    pg.locator('.tab:has-text("我的")').click()
+    pg.wait_for_timeout(350)
+    pg.locator('button:has-text("切换作业员")').click()
+    pg.wait_for_timeout(420)
+
+
+def s_supervisor(pg):
+    """切到库管主管后：七个入口全开"""
+    pg.locator('.tab:has-text("我的")').click()
+    pg.wait_for_timeout(300)
+    pg.locator('button:has-text("切换作业员")').click()
+    pg.wait_for_timeout(300)
+    pg.locator('.op-item:has-text("陈主管")').click()
+    pg.wait_for_timeout(400)
+    pg.locator('.tab:has-text("首页")').click()
+    pg.wait_for_timeout(420)
+
+
 CASES = [
-    ("01-home.png", "工作台 · 概览与功能入口", s_home),
-    ("02-docs.png", "单据中心 · 切换作业", s_docs),
-    ("03-receive.png", "收货入库 · 待确认数量", s_receive),
-    ("04-pick.png", "拣货出库 · FEFO 批次建议", s_pick),
-    ("05-count.png", "盘点 · 明盘录入", s_count),
-    ("06-move.png", "移库 · 温层不符拦截", s_move),
-    ("07-stock.png", "库存查询 · 温层与保质期", s_stock),
-    ("08-stock-near.png", "库存查询 · 临期筛选", s_stock_near),
-    ("09-logs.png", "作业日志 · 操作时间线", s_logs),
-    ("10-me.png", "我的 · 数据与设置", s_me),
+    ("01-home.png", "工作台 · 收货员视角", s_home, "op-zhang"),
+    ("02-docs.png", "单据中心 · 主管全量单据", s_docs, "op-chen"),
+    ("03-receive.png", "收货入库 · 待确认数量", s_receive, "op-zhang"),
+    ("04-pick.png", "拣货出库 · FEFO 批次建议", s_pick, "op-li"),
+    ("05-count.png", "盘点 · 明盘录入", s_count, "op-wang"),
+    ("06-move.png", "移库 · 温层不符拦截", s_move, "op-chen"),
+    ("07-stock.png", "库存查询 · 温层与保质期", s_stock, "op-zhang"),
+    ("08-stock-near.png", "库存查询 · 临期筛选", s_stock_near, "op-zhang"),
+    ("09-logs.png", "作业日志 · 操作时间线", s_logs, "op-zhang"),
+    ("10-me.png", "我的 · 岗位权限与设置", s_me, "op-zhang"),
+    ("11-switch.png", "切换作业员 · 四个岗位", s_switch, "op-zhang"),
+    ("12-supervisor.png", "工作台 · 主管七入口", s_supervisor, "op-zhang"),
 ]
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
-        for name, desc, fn in CASES:
+        for name, desc, fn, op in CASES:
             print(f"capture {name} ...", flush=True)
-            run(pw, name, desc, fn)
+            run(pw, name, desc, fn, op)
 
     print("\n=== 结果 ===")
     for name, desc, fb in results:
